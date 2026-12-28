@@ -16,18 +16,52 @@ export function LocationActions({ children }: { children: ReactNode }) {
 export function LocationPages({ children, pageKey }: { children: ReactNode; pageKey: string }) {
   const viewport = useRef<HTMLDivElement>(null);
   const flow = useRef<HTMLDivElement>(null);
+  const lastAlignSignature = useRef('');
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
   const [layout, setLayout] = useState({ page: 1, pages: 1, atStart: true, atEnd: true });
   const guard = useScrollDragGuard();
+  const alignSectionHeaders = useCallback(() => {
+    const box = viewport.current;
+    if (!box?.clientHeight) return;
+    const h = box.clientHeight;
+    const headers = Array.from(box.querySelectorAll<HTMLElement>('[data-section-header="true"]'));
+    const signature = `${pageKey}:${h}:${headers.length}`;
+    if (lastAlignSignature.current === signature) return;
+    lastAlignSignature.current = signature;
+    for (const header of headers) header.style.marginTop = '';
+    const boxTop = box.getBoundingClientRect().top - box.scrollTop;
+    for (const header of headers) {
+      const headerTop = header.getBoundingClientRect().top - boxTop;
+      const nextEl = header.nextElementSibling as HTMLElement | null;
+      if (!nextEl) continue;
+      const nextBottom = nextEl.getBoundingClientRect().bottom - boxTop;
+      const pageIndex = Math.floor(headerTop / h);
+      const pageBottom = (pageIndex + 1) * h;
+      if (headerTop - pageIndex * h > 36 && nextBottom > pageBottom) {
+        const push = Math.ceil(pageBottom - headerTop) + 2;
+        if (push > 0 && push < h * 0.6) {
+          const baseMargin = parseFloat(getComputedStyle(header).marginTop) || 0;
+          header.style.marginTop = `${baseMargin + push}px`;
+        }
+      }
+    }
+  }, [pageKey]);
   const update = useCallback(() => {
+    alignSectionHeaders();
     const box = viewport.current;
     if (!box?.clientHeight) return;
     const pages = Math.max(1, Math.ceil(box.scrollHeight / box.clientHeight));
     const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
-    const next = { page: atEnd ? pages : Math.min(pages, Math.floor((box.scrollTop + 2) / box.clientHeight) + 1), pages, atStart: box.scrollTop < 2, atEnd };
+    const rawPage = Math.min(pages, Math.round(box.scrollTop / box.clientHeight) + 1);
+    const page = atEnd ? pages : (box.scrollTop > 2 ? Math.max(2, rawPage) : 1);
+    const next = { page, pages, atStart: box.scrollTop < 2, atEnd };
     setLayout(old => old.page === next.page && old.pages === next.pages && old.atStart === next.atStart && old.atEnd === next.atEnd ? old : next);
-  }, []);
-  const reset = useCallback(() => { if (viewport.current) viewport.current.scrollTop = 0; update(); }, [update]);
+  }, [alignSectionHeaders]);
+  const reset = useCallback(() => {
+    lastAlignSignature.current = '';
+    if (viewport.current) viewport.current.scrollTop = 0;
+    update();
+  }, [update]);
 
   useLayoutEffect(reset, [pageKey, reset]);
   useLayoutEffect(() => {

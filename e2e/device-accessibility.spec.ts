@@ -102,11 +102,14 @@ test.describe('narrow mobile touch viewport', () => {
     await expect(guide).toBeVisible();
     await expect(page.getByText('Get a Job!', { exact: true })).toHaveCount(0);
 
-    const [guideBox, mapBox] = await Promise.all([guide.boundingBox(), map.boundingBox()]);
+    const hud = page.locator('.mobile-hud');
+    const [guideBox, mapBox, hudBox] = await Promise.all([guide.boundingBox(), map.boundingBox(), hud.boundingBox()]);
     expect(guideBox).not.toBeNull();
     expect(mapBox).not.toBeNull();
+    expect(hudBox).not.toBeNull();
     expect(mapBox?.width).toBeGreaterThanOrEqual(843);
-    expect(mapBox?.height).toBeGreaterThanOrEqual(389);
+    expect(mapBox?.y).toBeGreaterThanOrEqual((hudBox?.y ?? 0) + (hudBox?.height ?? 0) - 1);
+    expect((mapBox?.y ?? 0) + (mapBox?.height ?? 0)).toBeGreaterThanOrEqual(389);
     expect(guideBox?.x).toBeGreaterThan(mapBox?.x ?? 0);
     expect(guideBox?.y).toBeGreaterThan(mapBox?.y ?? 0);
     expect((guideBox?.x ?? 0) + (guideBox?.width ?? 0)).toBeLessThanOrEqual((mapBox?.x ?? 0) + (mapBox?.width ?? 0));

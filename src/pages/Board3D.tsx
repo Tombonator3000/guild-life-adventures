@@ -174,7 +174,7 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
   const [health, setHealth] = useState(82);
   const [education, setEducation] = useState(0);
   const [happiness, setHappiness] = useState(40);
-  const [toast, setToast] = useState('Klikk en lokasjon for å planlegge reisen.');
+  const [toast, setToast] = useState('Click a location to plan your route.');
   const [busy, setBusy] = useState(false);
   const currentLocationRef = useRef(currentLocation);
   const selectedLocationRef = useRef(selectedLocation);
@@ -291,8 +291,8 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
       const nextPath = getPath(currentLocationRef.current, locationId);
       const cost = Math.max(0, nextPath.length - 1);
       setToast(locationId === currentLocationRef.current
-        ? `${BOARD_3D_BY_ID[locationId].name} er her. Velg en aktivitet.`
-        : `${BOARD_3D_BY_ID[locationId].name} valgt · ${cost} time${cost === 1 ? '' : 'r'} langs ringen.`);
+        ? `You are at ${BOARD_3D_BY_ID[locationId].name}. Choose an activity.`
+        : `${BOARD_3D_BY_ID[locationId].name} selected · ${cost} hour${cost === 1 ? '' : 's'} along the ring.`);
     };
     renderer.domElement.addEventListener('pointermove', handlePointerMove);
     renderer.domElement.addEventListener('click', handleClick);
@@ -327,7 +327,7 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
       }
       setModelReady(true);
     }, undefined, () => {
-      if (!disposed) setToast('3D-modellen kunne ikke lastes. Kontroller public/board3d/guildholm_3d_board.glb.');
+      if (!disposed) setToast('Could not load the 3D board model. Check public/board3d/guildholm_3d_board.glb.');
     });
 
     let animationFrame = 0;
@@ -354,7 +354,7 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
           setCurrentLocation(destination);
           setHours((value) => value - (travelAnimation.path.length - 1));
           setBusy(false);
-          setToast(`Ankommet til ${BOARD_3D_BY_ID[destination].name}. ${BOARD_3D_BY_ID[destination].action}.`);
+          setToast(`Arrived at ${BOARD_3D_BY_ID[destination].name}. ${BOARD_3D_BY_ID[destination].action}.`);
         }
       } else {
         const bob = Math.sin(now * 0.004) * 0.055;
@@ -393,11 +393,11 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
     const path = getPath(currentLocation, selectedLocation);
     const cost = path.length - 1;
     if (cost > hours) {
-      setToast(`Du trenger ${cost} timer, men har bare ${hours} igjen.`);
+      setToast(`You need ${cost} hours, but only have ${hours} left.`);
       return;
     }
     setBusy(true);
-    setToast(`Reiser mot ${BOARD_3D_BY_ID[selectedLocation].name} …`);
+    setToast(`Traveling to ${BOARD_3D_BY_ID[selectedLocation].name} …`);
     const duration = Math.max(700, path.length * 250);
     travelAnimationRef.current = { path, startedAt: performance.now(), duration };
   };
@@ -405,11 +405,11 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
   const performAction = () => {
     if (!actionLocation || busy) return;
     if (actionLocation.actionCost > hours) {
-      setToast(`Aktiviteten krever ${actionLocation.actionCost} timer.`);
+      setToast(`This activity requires ${actionLocation.actionCost} hours.`);
       return;
     }
     if (actionLocation.id !== currentLocation) {
-      setToast('Reis til lokasjonen først for å gjøre handlingen.');
+      setToast('Travel to the location first to perform its activity.');
       return;
     }
     setHours((value) => value - actionLocation.actionCost);
@@ -426,43 +426,46 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
     setWeek((value) => value + 1);
     setHours(START_HOURS);
     setSelectedLocation(null);
-    setToast(`Uke ${week + 1} starter. Du har ${START_HOURS} timer.`);
+    setToast(`Week ${week + 1} begins. You have ${START_HOURS} hours.`);
   };
 
   return (
     <main className="board3d-page">
-      <div ref={stageRef} className="board3d-stage" aria-label="Guildholm 3D spillbrett" />
-      {!modelReady && <div className="board3d-loading">LASTER GUILDHOLM 3D …</div>}
+      <div ref={stageRef} className="board3d-stage" aria-label="Guildholm 3D game board" />
+      {!modelReady && <div className="board3d-loading">LOADING GUILDHOLM 3D …</div>}
       <div className="board3d-ui">
-        <header className="board3d-topbar">
-          <div>
-            <p className="board3d-kicker">Guild Life · 3D conversion lab</p>
-            <h1 className="board3d-title">Guildholm — prøvespillbar 3D</h1>
+        <div className="board3d-top-stack">
+          <header className="board3d-topbar">
+            <div>
+              <p className="board3d-kicker">Guild Life · Experimental 3D Lab</p>
+              <h1 className="board3d-title">Guildholm — 3D Diorama Prototype</h1>
+            </div>
+            <div className="board3d-status" aria-label="Player status">
+              <span className="board3d-chip"><strong>Week</strong> {week}</span>
+              <span className="board3d-chip"><strong>Hours</strong> {hours}</span>
+              <span className="board3d-chip"><strong>Gold</strong> {gold}g</span>
+              <span className="board3d-chip"><strong>HP</strong> {health}</span>
+            </div>
+          </header>
+
+          <div className="board3d-subbar">
+            {toast && <div className="board3d-toast" role="status">{toast}</div>}
+            <Link className="board3d-return" to="/">← Back to 2D Board</Link>
           </div>
-          <div className="board3d-status" aria-label="Spillerstatus">
-            <span className="board3d-chip"><strong>Uke</strong> {week}</span>
-            <span className="board3d-chip"><strong>Timer</strong> {hours}</span>
-            <span className="board3d-chip"><strong>Gull</strong> {gold}</span>
-            <span className="board3d-chip"><strong>HP</strong> {health}</span>
-          </div>
-        </header>
+        </div>
 
-        <Link className="board3d-return" to="/">← Tilbake til 2D-brettet</Link>
-
-        {toast && <div className="board3d-toast" role="status">{toast}</div>}
-
-        <section className="board3d-panel" aria-label="Spillkontroller">
-          <h2>Din tur i byen</h2>
-          <p>Drag for å rotere, scroll for å zoome. Klikk et bygg og bekreft reisen med timekostnaden.</p>
+        <section className="board3d-panel" aria-label="Game controls">
+          <h2>Your Turn in Town</h2>
+          <p>Drag to orbit, scroll to zoom. Click a landmark and confirm travel with its hour cost.</p>
           <div className="board3d-controls">
             <button className="board3d-button" type="button" onClick={travel} disabled={!selected || selected.id === currentLocation || busy}>
-              Reis {selected ? `til ${selected.shortName}` : 'til valgt sted'}
+              Travel {selected ? `to ${selected.shortName}` : 'to landmark'}
             </button>
             <button className="board3d-button board3d-button--secondary" type="button" onClick={performAction} disabled={busy}>
-              {actionLocation.action} · {actionLocation.actionCost} t
+              {actionLocation.action} · {actionLocation.actionCost}h
             </button>
             <button className="board3d-button board3d-button--secondary board3d-button--wide" type="button" onClick={endTurn} disabled={busy}>
-              Avslutt tur · start neste uke
+              End Turn · Start Next Week
             </button>
           </div>
         </section>
@@ -475,20 +478,20 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
                 {selected.name}
               </div>
               <div className="board3d-reference">
-                <img src={selected.backgroundUrl} alt={`${selected.name} bakgrunn`} />
-                <span><strong>2D bakgrunnsplate</strong><small>{selected.id}.jpg</small></span>
+                <img src={selected.backgroundUrl} alt={`${selected.name} backdrop`} />
+                <span><strong>2D Reference Plate</strong><small>{selected.id}.jpg</small></span>
               </div>
-              <p>{selected.id === currentLocation ? 'Du står her nå.' : `Rute fra ${current.name}: ${travelCost} timer.`}</p>
+              <p>{selected.id === currentLocation ? 'You are standing here now.' : `Route from ${current.name}: ${travelCost} hour${travelCost === 1 ? '' : 's'}.`}</p>
               <p className="board3d-action-copy"><strong>{selected.action}</strong><br />{selected.actionResult}</p>
               <div className="board3d-status" style={{ justifyContent: 'flex-start', marginTop: 10 }}>
-                <span className="board3d-chip"><strong>Utdanning</strong> {education}</span>
-                <span className="board3d-chip"><strong>Lykke</strong> {happiness}</span>
+                <span className="board3d-chip"><strong>Education</strong> {education}</span>
+                <span className="board3d-chip"><strong>Happiness</strong> {happiness}</span>
               </div>
             </>
           ) : (
             <>
-              <h2>Velg et landemerke</h2>
-              <p>Byene er bygget som en 3D-diorama fra samme kanoniske 15-steders ring som originalbrettet. Første posisjon: Slums.</p>
+              <h2>Choose a Landmark</h2>
+              <p>The city is built as an experimental 3D diorama from the same canonical 15-location ring as the 2D board. Starting location: The Slums.</p>
             </>
           )}
         </aside>

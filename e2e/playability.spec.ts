@@ -20,11 +20,15 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await expect(career).toBeInViewport();
     await page.screenshot({ path: info.outputPath('this-week.png') });
     if (viewport.width < 1024) {
-      // Phones give the whole landscape screen to the board.
+      // Phones give the full unobstructed landscape area below the HUD to the board.
       const screen = page.viewportSize()!;
       await expect.poll(async () => {
-        const r = await page.locator('[data-board-art]').boundingBox();
-        return r ? Math.min(r.width - screen.width, r.height - screen.height) : -1;
+        const [r, hud] = await Promise.all([
+          page.locator('[data-board-art]').boundingBox(),
+          page.locator('.mobile-hud').boundingBox(),
+        ]);
+        if (!r || !hud) return -1;
+        return Math.min(r.width - screen.width, r.y + r.height - screen.height, r.y - (hud.y + hud.height));
       }).toBeGreaterThanOrEqual(-1);
     }
     await page.locator('[data-zone-id="bank"]').click();

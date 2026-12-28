@@ -316,7 +316,7 @@ export function TitleScreen() {
           <div className="entry-utility-grid">
             <Link
               to="/board-3d"
-              className="entry-button entry-menu-action"
+              className="entry-button entry-button--quiet"
               aria-label="Open Guildholm 3D board lab"
             >
               <Box aria-hidden="true" />
@@ -355,15 +355,15 @@ export function TitleScreen() {
               <Info aria-hidden="true" />
               {t('common.about')}
             </button>
+            <button
+              type="button"
+              onClick={() => setShowChangelog(true)}
+              className="entry-button entry-button--quiet entry-whats-new"
+            >
+              <ScrollText aria-hidden="true" />
+              What's New
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowChangelog(true)}
-            className="entry-button entry-button--quiet entry-whats-new"
-          >
-            <ScrollText aria-hidden="true" />
-            What's New
-          </button>
           <p className="entry-footnote">{t('title.inspiredBy')}</p>
         </nav>
       </main>

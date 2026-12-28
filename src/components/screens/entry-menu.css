@@ -1264,6 +1264,40 @@
     gap: 7px;
   }
 }
+@media (max-height: 860px) and (min-width: 901px) {
+  .entry-setup-shell {
+    margin: 4px auto 20px;
+  }
+  .entry-setup {
+    padding-top: 16px;
+  }
+  .entry-heading {
+    margin-bottom: 12px;
+  }
+  .entry-steps {
+    margin-bottom: 14px;
+  }
+  .entry-ledger {
+    padding: 18px 22px;
+  }
+  .entry-step-header {
+    margin-bottom: 12px;
+  }
+  .entry-add-players {
+    margin-top: 14px;
+  }
+  .entry-roster-help {
+    margin-top: 10px;
+  }
+  .entry-tutorial {
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .entry-dock {
+    margin-top: 12px;
+    padding-block: 14px;
+  }
+}
 @media (max-height: 760px) and (min-width: 901px) {
   .entry-title-layout {
     padding-block: 24px;
@@ -1299,17 +1333,60 @@
   }
 }
 @media (max-height: 520px) and (min-width: 701px) {
+  .entry-topbar {
+    min-height: 48px;
+    padding: 6px max(20px, env(safe-area-inset-right)) 4px max(20px, env(safe-area-inset-left));
+  }
   .entry-title-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(350px, 430px);
-    padding-block: 16px;
-    gap: 28px;
+    min-height: calc(100dvh - 54px);
+    grid-template-columns: minmax(0, 0.85fr) minmax(380px, 510px);
+    padding: 4px 20px 10px;
+    gap: 20px;
   }
   .entry-seal,
-  .entry-life-pillars {
+  .entry-life-pillars,
+  .entry-menu-intro,
+  .entry-menu-panel > .entry-divider {
     display: none;
   }
+  .entry-title-heading {
+    padding-bottom: 0;
+  }
   .entry-title-heading h1 {
-    font-size: 3em;
+    font-size: 2.6em;
+    margin: 6px 0 10px;
+  }
+  .entry-tagline {
+    font-size: 1em;
+    margin-top: 10px;
+  }
+  .entry-menu-panel {
+    padding: 12px 14px;
+    gap: 7px;
+  }
+  .entry-button--primary,
+  .entry-menu-action,
+  .entry-resume {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  .entry-utility-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .entry-utility-grid .entry-button {
+    min-height: 44px;
+    padding: 6px 8px;
+    gap: 6px;
+    font-size: 0.75em;
+  }
+  .entry-utility-grid .entry-button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .entry-footnote {
+    font-size: 0.72em;
+    margin-top: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
