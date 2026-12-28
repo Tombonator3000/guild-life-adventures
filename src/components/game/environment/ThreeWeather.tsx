@@ -26,8 +26,10 @@ export function ThreeWeather() {
       try {
         renderer=module.createThreeWeather(canvas,window.matchMedia('(pointer: coarse)').matches);
         const selector='[data-fx-protect], [role="dialog"], [role="alertdialog"]';
+        const emitTelemetry = import.meta.env.DEV || Boolean(navigator.webdriver);
         let measureFrame:number|null=null;
         let observed=new Set<Element>();
+        let lastLayoutKey='';
         const measure=()=>{
           measureFrame=null;
           const root=canvas.getBoundingClientRect();
@@ -39,8 +41,11 @@ export function ThreeWeather() {
           next.forEach(element=>{if(!observed.has(element)) observer.observe(element);});observed=next;
           const holes=panels.map(element=>element.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0 && r.right>root.left && r.left<root.right && r.bottom>root.top && r.top<root.bottom)
             .map(r=>new Vector4(r.left-root.left-2,r.top-root.top-2,r.width+4,r.height+4));
-          renderer?.resize({width:root.width,height:root.height,
-            board:board?new Vector4(board.left-root.left,board.top-root.top,board.width,board.height):new Vector4(),holes});
+          const boardVec=board?new Vector4(board.left-root.left,board.top-root.top,board.width,board.height):new Vector4();
+          const layoutKey=`${Math.round(root.width)}x${Math.round(root.height)}|${Math.round(boardVec.x)},${Math.round(boardVec.y)},${Math.round(boardVec.z)},${Math.round(boardVec.w)}|${holes.map(h=>`${Math.round(h.x)},${Math.round(h.y)},${Math.round(h.z)},${Math.round(h.w)}`).join(';')}`;
+          if (layoutKey === lastLayoutKey) return;
+          lastLayoutKey = layoutKey;
+          renderer?.resize({width:root.width,height:root.height,board:boardVec,holes});
           manager.invalidate();
         };
         const schedule=()=>{if(measureFrame===null) measureFrame=requestAnimationFrame(measure);};
@@ -51,20 +56,34 @@ export function ThreeWeather() {
         });
         mutation.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-fx-protect','open']});
         const scroll=(event:Event)=>{if(!(event.target instanceof Element&&event.target.closest(selector))) schedule();};
+        const motionEnd=(event:Event)=>{
+          const target=event.target;
+          if (target instanceof Element && (target.matches(selector) || !!target.closest(selector) || !!target.querySelector(selector))) {
+            schedule();
+          }
+        };
         window.addEventListener('resize',schedule);document.addEventListener('scroll',scroll,true);
-        document.addEventListener('transitionend',schedule,true);document.addEventListener('animationend',schedule,true);
+        document.addEventListener('transitionend',motionEnd,true);document.addEventListener('animationend',motionEnd,true);
         cleanupLayout=()=>{
           if(measureFrame!==null) cancelAnimationFrame(measureFrame);
           observer.disconnect();mutation.disconnect();window.removeEventListener('resize',schedule);
-          document.removeEventListener('scroll',scroll,true);document.removeEventListener('transitionend',schedule,true);document.removeEventListener('animationend',schedule,true);
+          document.removeEventListener('scroll',scroll,true);document.removeEventListener('transitionend',motionEnd,true);document.removeEventListener('animationend',motionEnd,true);
         };
         measure();
         let registered=false, initialFailure=false;
+        let lastDrawCalls='';
         unsubscribe=manager.register(seconds=>{
           try {
             const state=latest.current;
             const calls=renderer?.draw(seconds,state.weather?.type,state.strike,state.town);
-            canvas.dataset.drawCalls=String(calls??0);canvas.dataset.effectTime=seconds.toFixed(3);
+            const callsStr=String(calls??0);
+            if (callsStr !== lastDrawCalls) {
+              lastDrawCalls = callsStr;
+              canvas.dataset.drawCalls = callsStr;
+            }
+            if (emitTelemetry) {
+              canvas.dataset.effectTime=seconds.toFixed(3);
+            }
           } catch { if(registered) fail(); else initialFailure=true; }
         });
         registered=true;

@@ -1,15 +1,18 @@
 import { useShallow } from 'zustand/react/shallow';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { BarChart3, Crown, Scroll, Star, Trophy } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import gameBoard from '@/assets/game-board.webp';
 import { VictoryEffects } from '@/components/game/VictoryEffects';
 import { getGameOption } from '@/data/gameOptions';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { buildPostGameResults, detectGoalProfile } from '@/lib/postGameResults';
-import { PostGameStats } from './PostGameStats';
 import { VictoryGoalMatrix } from './VictoryGoalMatrix';
 import { PerformanceStandings } from './PerformanceStandings';
 import { HighScorePanel } from './HighScorePanel';
+
+// PostGameStats bundles Recharts (~400 kB); load it only when the player opens statistics.
+const PostGameStats = lazyWithRetry(() => import('./PostGameStats').then(m => ({ default: m.PostGameStats })));
 
 export function VictoryScreen() {
   const { setPhase, resetForNewGame, winner, players, goalSettings, eventMessage, stockPrices, week, networkMode, localPlayerId } = useGameStore(useShallow(state => ({
@@ -147,12 +150,14 @@ export function VictoryScreen() {
 
         {showStats && (
           <div className="parchment-panel p-6 mb-8 max-w-2xl w-full">
-            <PostGameStats
-              players={players}
-              winnerId={winner}
-              stockPrices={stockPrices}
-              week={week}
-            />
+            <Suspense fallback={<p className="text-center font-display text-sm text-muted-foreground py-6">Loading statistics...</p>}>
+              <PostGameStats
+                players={players}
+                winnerId={winner}
+                stockPrices={stockPrices}
+                week={week}
+              />
+            </Suspense>
           </div>
         )}
 

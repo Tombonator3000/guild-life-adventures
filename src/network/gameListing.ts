@@ -7,8 +7,21 @@
 //   - Hosts publish their room info on connect; empty retained msg on disconnect.
 //   - Guests subscribe to the wildcard topic and get the full list immediately.
 
-import mqtt from "mqtt";
+import type { MqttClient } from "mqtt";
 import type { GoalSettings } from "@/types/game.types";
+
+type MqttModule = typeof import("mqtt")["default"];
+let mqttLoader: Promise<MqttModule> | null = null;
+
+function loadMqtt(): Promise<MqttModule> {
+  mqttLoader ??= import("mqtt")
+    .then(mod => mod.default)
+    .catch(err => {
+      mqttLoader = null;
+      throw err;
+    });
+  return mqttLoader;
+}
 
 /** A public game listing entry */
 export interface GameListing {
@@ -30,10 +43,10 @@ function makeClientId(): string {
 }
 
 // Module-level host client kept alive while room is public
-let _hostClient: mqtt.MqttClient | null = null;
+let _hostClient: MqttClient | null = null;
 let _cachedListing: GameListing | null = null;
 
-function publishListing(client: mqtt.MqttClient, listing: GameListing): Promise<void> {
+function publishListing(client: MqttClient, listing: GameListing): Promise<void> {
   return new Promise((resolve, reject) => {
     client.publish(
       `${TOPIC_PREFIX}/${listing.roomCode}`,
@@ -57,11 +70,18 @@ export async function registerGameListing(
   _cachedListing = null;
 
   const full: GameListing = { ...listing, createdAt: Date.now() };
-  const client = mqtt.connect(BROKER_URL, {
-    protocolVersion: 5,
-    clientId: makeClientId(),
-    clean: true,
-  });
+  let client: MqttClient;
+  try {
+    const mqtt = await loadMqtt();
+    client = mqtt.connect(BROKER_URL, {
+      protocolVersion: 5,
+      clientId: makeClientId(),
+      clean: true,
+    });
+  } catch (err) {
+    console.warn("[GameListing] Failed to load MQTT client:", err);
+    return async () => {};
+  }
 
   try {
     await new Promise<void>((resolve, reject) => {
@@ -131,43 +151,7 @@ export function subscribeToGameListings(
 ): () => void {
   const map = new Map<string, GameListing>();
   let closed = false;
-
-  const client = mqtt.connect(BROKER_URL, {
-    protocolVersion: 5,
-    clientId: makeClientId(),
-    clean: true,
-  });
-
-  client.on("connect", () => {
-    if (!closed) client.subscribe(`${TOPIC_PREFIX}/+`, { qos: 1 });
-  });
-
-  client.on("message", (topic, payload) => {
-    if (closed) return;
-    const code = topic.split("/").pop() ?? "";
-    const raw = payload.toString();
-
-    if (!raw) {
-      // Empty payload = host explicitly removed the listing
-      map.delete(code);
-    } else {
-      try {
-        const data = JSON.parse(raw) as GameListing;
-        // Also filter client-side in case broker doesn't support MQTT 5 expiry
-        if (Date.now() - data.createdAt < TTL_SECS * 1000) {
-          map.set(code, data);
-        }
-      } catch {
-        // Malformed — ignore
-      }
-    }
-
-    callback([...map.values()].sort((a, b) => a.createdAt - b.createdAt));
-  });
-
-  client.on("error", () => {
-    if (!closed) callback([]);
-  });
+  let client: MqttClient | null = null;
 
   // After 3 seconds, emit whatever we have (could be empty — no rooms open)
   // so the UI doesn't stay in a "loading" state indefinitely.
@@ -175,9 +159,54 @@ export function subscribeToGameListings(
     if (!closed) callback([...map.values()].sort((a, b) => a.createdAt - b.createdAt));
   }, 3000);
 
+  void loadMqtt()
+    .then(mqtt => {
+      if (closed) return;
+      const connected = mqtt.connect(BROKER_URL, {
+        protocolVersion: 5,
+        clientId: makeClientId(),
+        clean: true,
+      });
+      client = connected;
+
+      connected.on("connect", () => {
+        if (!closed) connected.subscribe(`${TOPIC_PREFIX}/+`, { qos: 1 });
+      });
+
+      connected.on("message", (topic, payload) => {
+        if (closed) return;
+        const code = topic.split("/").pop() ?? "";
+        const raw = payload.toString();
+
+        if (!raw) {
+          // Empty payload = host explicitly removed the listing
+          map.delete(code);
+        } else {
+          try {
+            const data = JSON.parse(raw) as GameListing;
+            // Also filter client-side in case broker doesn't support MQTT 5 expiry
+            if (Date.now() - data.createdAt < TTL_SECS * 1000) {
+              map.set(code, data);
+            }
+          } catch {
+            // Malformed — ignore
+          }
+        }
+
+        callback([...map.values()].sort((a, b) => a.createdAt - b.createdAt));
+      });
+
+      connected.on("error", () => {
+        if (!closed) callback([]);
+      });
+    })
+    .catch(() => {
+      if (!closed) callback([]);
+    });
+
   return () => {
     closed = true;
     clearTimeout(emptyTimer);
-    client.end(true);
+    client?.end(true);
   };
 }
