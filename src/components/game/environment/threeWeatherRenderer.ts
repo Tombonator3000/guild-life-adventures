@@ -165,17 +165,25 @@ export function createThreeWeather(canvas: HTMLCanvasElement, coarsePointer: boo
       gl_FragColor=vec4(.77,.87,1.0,flash*(.075+core*.75+glow));
     }
   `);
-  let width=0,height=0, safeLayout=false;
+  let width=0,height=0, lastDpr=0, safeLayout=false;
   let previousStrike:number|null=null, strikeStart=-100;
+  let lastBirds='', lastBirdVertices='';
+  const emitTelemetry = import.meta.env.DEV || Boolean(navigator.webdriver);
   // Compile errors must recover the existing 2D atmosphere, never leave an empty GPU layer.
   let failed=false;
   renderer.debug.onShaderError=()=>{failed=true;};
   return {
     resize(layout:WeatherLayout) {
-      width=layout.width;height=layout.height;compact=coarsePointer||width<1024;
+      const nextWidth=layout.width, nextHeight=layout.height;
+      compact=coarsePointer||nextWidth<1024;
       const dpr=Math.min(window.devicePixelRatio||1,compact?1:1.25);
-      renderer.setPixelRatio(dpr);renderer.setSize(Math.max(1,width),Math.max(1,height),false);
-      uniforms.pixelRatio.value=dpr;uniforms.resolution.value.set(width,height);
+      // Only resize the WebGL drawing buffer when dimensions or pixel ratio actually change;
+      // UI hole updates only need uniform updates and should not reallocate the framebuffer.
+      if (nextWidth !== width || nextHeight !== height || dpr !== lastDpr) {
+        width=nextWidth;height=nextHeight;lastDpr=dpr;
+        renderer.setPixelRatio(dpr);renderer.setSize(Math.max(1,width),Math.max(1,height),false);
+        uniforms.pixelRatio.value=dpr;uniforms.resolution.value.set(width,height);
+      }
       uniforms.board.value.copy(layout.board);
       safeLayout=layout.holes.length<=MAX_HOLES && layout.board.z>0 && layout.board.w>0;
       uniforms.holeCount.value=Math.min(MAX_HOLES,layout.holes.length);
@@ -206,9 +214,11 @@ export function createThreeWeather(canvas: HTMLCanvasElement, coarsePointer: boo
       if (birds.visible) renderer.clearDepth();
       renderer.render(scene,camera);
       if(failed) throw new Error('Weather shader failed to compile');
-      canvas.dataset.birds=String(flock.visible?(compact?3:5):0);
-      canvas.dataset.birdVertices=String(birds.geometry.getAttribute('position').count);
-      canvas.dataset.windX=town.wind.x.toFixed(3);
+      const birdsStr=String(flock.visible?(compact?3:5):0);
+      if (birdsStr !== lastBirds) { lastBirds = birdsStr; canvas.dataset.birds = birdsStr; }
+      const verticesStr=String(birds.geometry.getAttribute('position').count);
+      if (verticesStr !== lastBirdVertices) { lastBirdVertices = verticesStr; canvas.dataset.birdVertices = verticesStr; }
+      if (emitTelemetry) { canvas.dataset.windX=town.wind.x.toFixed(3); }
       return renderer.info.render.calls;
     },
     dispose() {

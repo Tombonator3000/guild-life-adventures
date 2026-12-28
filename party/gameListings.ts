@@ -40,12 +40,92 @@ type ListingOutgoingMessage = { type: "listings"; games: GameListing[] };
 
 const LISTING_STORAGE_KEY = "listings";
 const LISTING_MAX_AGE_MS = 5 * 60 * 1000;
+const MAX_ACTIVE_LISTINGS = 100;
+const MAX_REGISTRATIONS_PER_MINUTE = 10;
+const REGISTRATION_WINDOW_MS = 60 * 1000;
+const ROOM_CODE_PATTERN = /^[A-Z0-9]{4,12}$/;
 const WORLD_SCORE_STORAGE_KEY = "world-high-scores-v1";
 const MAX_WORLD_SCORES = 100;
 const DEFAULT_WORLD_SCORE_LIMIT = 25;
 const MAX_SUBMISSIONS_PER_HOUR = 5;
 const SUBMISSION_WINDOW_MS = 60 * 60 * 1000;
 const submissionTimes = new WeakMap<object, number[]>();
+const registrationTimes = new WeakMap<object, number[]>();
+const roomOwners = new WeakMap<Party.Room, Map<string, string>>();
+
+function getOwnerMap(room: Party.Room): Map<string, string> {
+  let owners = roomOwners.get(room);
+  if (!owners) {
+    owners = new Map<string, string>();
+    roomOwners.set(room, owners);
+  }
+  return owners;
+}
+
+function canRegisterListing(connection: Party.Connection): boolean {
+  const now = Date.now();
+  const recent = (registrationTimes.get(connection) ?? [])
+    .filter(timestamp => now - timestamp < REGISTRATION_WINDOW_MS);
+  if (recent.length >= MAX_REGISTRATIONS_PER_MINUTE) {
+    registrationTimes.set(connection, recent);
+    return false;
+  }
+  recent.push(now);
+  registrationTimes.set(connection, recent);
+  return true;
+}
+
+function isBoundedGoal(value: unknown, max: number): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max;
+}
+
+export function sanitizeRoomCode(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim().toUpperCase();
+  return ROOM_CODE_PATTERN.test(trimmed) ? trimmed : null;
+}
+
+export function sanitizeGameListing(raw: unknown): Omit<GameListing, "createdAt"> | null {
+  if (!raw || typeof raw !== "object") return null;
+  const candidate = raw as Record<string, unknown>;
+  const roomCode = sanitizeRoomCode(candidate.roomCode);
+  if (!roomCode) return null;
+
+  if (typeof candidate.hostName !== "string") return null;
+  const hostName = candidate.hostName.trim().slice(0, 32);
+  if (!hostName) return null;
+
+  const maxPlayers = Number(candidate.maxPlayers);
+  const playerCount = Number(candidate.playerCount);
+  if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 8) return null;
+  if (!Number.isInteger(playerCount) || playerCount < 1 || playerCount > maxPlayers) return null;
+
+  const goalsRaw = candidate.goals;
+  if (!goalsRaw || typeof goalsRaw !== "object") return null;
+  const goalsObj = goalsRaw as Record<string, unknown>;
+  if (
+    !isBoundedGoal(goalsObj.wealth, 1_000_000) ||
+    !isBoundedGoal(goalsObj.happiness, 1000) ||
+    !isBoundedGoal(goalsObj.education, 1000) ||
+    !isBoundedGoal(goalsObj.career, 1000)
+  ) {
+    return null;
+  }
+
+  return {
+    roomCode,
+    hostName,
+    playerCount,
+    maxPlayers,
+    goals: {
+      wealth: Math.round(goalsObj.wealth),
+      happiness: Math.round(goalsObj.happiness),
+      education: Math.round(goalsObj.education),
+      career: Math.round(goalsObj.career),
+    },
+    hasAI: Boolean(candidate.hasAI),
+  };
+}
 
 async function getListings(room: Party.Room): Promise<GameListing[]> {
   const stored = await room.storage.get<GameListing[]>(LISTING_STORAGE_KEY);
@@ -186,24 +266,71 @@ export default {
     }
 
     let listings = await getListings(room);
-    if (data.type === "register") {
-      listings = listings.filter(listing => listing.roomCode !== data.listing.roomCode);
-      listings.push({ ...data.listing, createdAt: Date.now() });
-    } else if (data.type === "unregister") {
-      listings = listings.filter(listing => listing.roomCode !== data.roomCode);
-    } else if (data.type === "update") {
-      listings = listings.map(listing => (
-        listing.roomCode === data.roomCode
-          ? { ...listing, playerCount: data.playerCount }
-          : listing
-      ));
+    const owners = getOwnerMap(room);
+    const activeCodes = new Set(listings.map(listing => listing.roomCode));
+    for (const code of [...owners.keys()]) {
+      if (!activeCodes.has(code)) owners.delete(code);
     }
 
-    await saveAndBroadcastListings(room, listings);
+    if (data.type === "register") {
+      const sanitized = sanitizeGameListing(data.listing);
+      if (!sanitized) return;
+      const existingOwner = owners.get(sanitized.roomCode);
+      if (existingOwner && existingOwner !== connection.id) return;
+      if (!existingOwner && !canRegisterListing(connection)) return;
+      listings = listings.filter(listing => listing.roomCode !== sanitized.roomCode);
+      if (listings.length >= MAX_ACTIVE_LISTINGS) {
+        listings = listings.slice(listings.length - MAX_ACTIVE_LISTINGS + 1);
+      }
+      listings.push({ ...sanitized, createdAt: Date.now() });
+      owners.set(sanitized.roomCode, connection.id);
+      await saveAndBroadcastListings(room, listings);
+      return;
+    }
+
+    if (data.type === "unregister") {
+      const roomCode = sanitizeRoomCode(data.roomCode);
+      if (!roomCode) return;
+      if (owners.get(roomCode) !== connection.id) return;
+      owners.delete(roomCode);
+      listings = listings.filter(listing => listing.roomCode !== roomCode);
+      await saveAndBroadcastListings(room, listings);
+      return;
+    }
+
+    if (data.type === "update") {
+      const roomCode = sanitizeRoomCode(data.roomCode);
+      const nextCount = Number(data.playerCount);
+      if (!roomCode || !Number.isInteger(nextCount) || nextCount < 1) return;
+      if (owners.get(roomCode) !== connection.id) return;
+      let changed = false;
+      listings = listings.map(listing => {
+        if (listing.roomCode !== roomCode) return listing;
+        const clamped = Math.min(listing.maxPlayers, nextCount);
+        changed = true;
+        return { ...listing, playerCount: clamped };
+      });
+      if (changed) {
+        await saveAndBroadcastListings(room, listings);
+      }
+    }
   },
 
-  async onClose(_connection: Party.Connection, room: Party.Room) {
+  async onClose(connection: Party.Connection, room: Party.Room) {
+    const owners = getOwnerMap(room);
+    const ownedCodes: string[] = [];
+    for (const [code, ownerId] of owners.entries()) {
+      if (ownerId === connection.id) ownedCodes.push(code);
+    }
+    for (const code of ownedCodes) owners.delete(code);
     const listings = await getListings(room);
-    await room.storage.put(LISTING_STORAGE_KEY, listings);
+    const remaining = ownedCodes.length > 0
+      ? listings.filter(listing => !ownedCodes.includes(listing.roomCode))
+      : listings;
+    if (remaining.length !== listings.length) {
+      await saveAndBroadcastListings(room, remaining);
+    } else {
+      await room.storage.put(LISTING_STORAGE_KEY, remaining);
+    }
   },
 } satisfies Party.PartyKitServer;
