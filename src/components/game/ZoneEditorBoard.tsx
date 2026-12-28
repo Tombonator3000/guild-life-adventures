@@ -3,7 +3,7 @@ import type { ZoneConfig, LocationId, CenterPanelLayout, LayoutElementId, Animat
 import type { MovementWaypoint } from '@/data/locations';
 import type { CenterPanelConfig, EditorMode } from '@/hooks/useZoneEditorState';
 import { getAdjacentPairs, getZoneCenter, LAYOUT_ELEMENT_LABELS } from '@/hooks/useZoneEditorState';
-import gameBoard from '@/assets/game-board.jpeg';
+import gameBoard from '@/assets/game-board.webp';
 
 interface ZoneEditorBoardProps {
   containerRef: React.RefObject<HTMLDivElement>;
