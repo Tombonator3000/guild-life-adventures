@@ -294,7 +294,7 @@ export function TutorialOverlay({ onClose, compact = false }: TutorialOverlayPro
             <button onClick={() => setShowReference(false)} aria-label="Close rule reference" className="p-1 text-muted-foreground hover:text-foreground"><X className="w-4 h-4" /></button>
           </div>
           <p className="text-sm text-card-foreground leading-relaxed mb-3">{reference.content}</p>
-          {reference.tip && <div className="bg-primary/10 rounded px-3 py-2 mb-4 text-xs text-primary font-display">Tip: {reference.tip}</div>}
+          {reference.tip && <div className="bg-[#ead9b7] border border-[#b89555] rounded px-3 py-2 mb-4 text-xs text-[#4a3214] font-medium">Tip: {reference.tip}</div>}
           <div className="flex items-center justify-between">
             <button disabled={referenceStep === 0} onClick={() => setReferenceStep(step => Math.max(0, step - 1))} aria-label="Previous reference page" className="p-2 rounded border border-border disabled:opacity-30"><ChevronLeft className="w-4 h-4" /></button>
             <span className="text-xs text-muted-foreground">{referenceStep + 1} / {TUTORIAL_STEPS.length}</span>
@@ -337,17 +337,17 @@ export function TutorialOverlay({ onClose, compact = false }: TutorialOverlayPro
           </div>
 
           <p className="text-sm text-card-foreground leading-relaxed mb-2">{guidedStep.content}</p>
-          <div className="flex gap-2 bg-primary/10 rounded px-3 py-2 mb-3">
-            <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <p className="text-xs text-primary font-display">{guidedStep.tip}</p>
+          <div className="flex gap-2 bg-[#ead9b7] border border-[#b89555] rounded px-3 py-2 mb-3">
+            <Lightbulb className="w-4 h-4 text-[#8a5d19] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#4a3214] font-medium leading-snug">{guidedStep.tip}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button onClick={() => setShowReference(true)} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1"><BookOpen className="w-3.5 h-3.5" /> Rule reference</button>
+            <button onClick={() => setShowReference(true)} className="text-xs text-[#5c4529] hover:text-[#2f1e0e] font-medium flex items-center gap-1 px-2 py-1"><BookOpen className="w-3.5 h-3.5" /> Rule reference</button>
             <div className="flex items-center gap-2">
-              <button onClick={handleClose} className="text-xs text-muted-foreground hover:text-foreground px-2 py-1">Skip guide</button>
+              <button onClick={handleClose} className="text-xs text-[#5c4529] hover:text-[#2f1e0e] font-medium px-2 py-1">Skip guide</button>
               {tutorialStep === 0 && (
-                <button onClick={() => setTutorialStep(1)} className="px-4 py-2 rounded bg-primary/20 text-primary border border-primary font-display text-sm hover:bg-primary/30 flex items-center gap-1">
+                <button onClick={() => setTutorialStep(1)} className="px-4 py-2 rounded bg-gradient-to-b from-[#f3d88b] to-[#cfa042] text-[#2d1c09] border border-[#8c611e] font-display font-bold text-sm shadow-sm hover:brightness-105 flex items-center gap-1">
                   Start guided turn <ChevronRight className="w-4 h-4" />
                 </button>
               )}

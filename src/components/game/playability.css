@@ -68,9 +68,12 @@
 .mobile-action-region .location-shell[data-location="bank"] .location-tabs .game-icon { display:none; }
 .mobile-action-region .location-shell[data-location="bank"] .location-tabs button { padding:4px; font-size:12px; }
 .mobile-action-region .location-shell[data-location="bank"] .location-service-picker { display:none; }
-.mobile-hud { min-height:52px; display:flex; gap:5px; align-items:center; padding:4px 6px; color:hsl(var(--foreground)); background:linear-gradient(hsl(var(--wood)),hsl(var(--wood-light))); border-bottom:1px solid hsl(var(--gold-dark)); }
-.mobile-hud-layer { position:absolute; inset:0 0 auto; z-index:60; pointer-events:none; }
-.mobile-hud-layer .mobile-hud { pointer-events:auto; background:linear-gradient(hsl(var(--wood) / .94),hsl(var(--wood-light) / .94)); }
+.mobile-hud { min-height:48px; display:flex; gap:5px; align-items:center; padding:2px 6px; color:hsl(var(--foreground)); background:linear-gradient(hsl(var(--wood)),hsl(var(--wood-light))); border-bottom:1px solid hsl(var(--gold-dark)); }
+.mobile-hud-layer { position:relative; flex-shrink:0; z-index:60; }
+.mobile-hud-layer .mobile-hud { background:linear-gradient(hsl(var(--wood)),hsl(var(--wood-light))); }
+@media (max-height:500px) and (orientation:landscape) {
+  .mobile-hud { min-height:44px; padding:0 6px; }
+}
 .mobile-player-portrait,.mobile-hud-actions button { min-width:44px; min-height:44px; display:flex; align-items:center; justify-content:center; border-radius:4px; }
 .mobile-player-portrait:focus-visible,.mobile-hud-actions button:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:1px; }
 .mobile-hud-name { min-width:0; max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:700; }
@@ -107,8 +110,14 @@
 .mobile-tutorial-actions button { min-height:44px; padding:7px 10px; display:flex; align-items:center; gap:5px; color:hsl(var(--card-foreground)); border:1px solid hsl(var(--border)); border-radius:4px; font-size:13px; font-weight:700; }
 .mobile-tutorial-actions svg { width:16px; height:16px; }
 .mobile-tutorial-actions .mobile-tutorial-start { color:hsl(var(--primary-foreground)); background:hsl(var(--primary)); border-color:hsl(var(--gold-dark)); }
-/* Landscape phones: one line of guide text leaves more of the center frame to the menu; Details has the rest. */
-@media (max-height:500px) { .mobile-tutorial > p { -webkit-line-clamp:1; } }
+/* Landscape phones: compact guide card leaves more of the center frame to the menu; Details has the rest. */
+@media (max-height:500px) {
+  .mobile-tutorial { padding:4px 7px; }
+  .mobile-tutorial-heading { min-height:24px; gap:5px; }
+  .mobile-tutorial-heading strong { font-size:13px; }
+  .mobile-tutorial > p { margin:1px 0 3px; font-size:12px; -webkit-line-clamp:1; }
+  .mobile-tutorial-actions button { min-height:44px; padding:4px 9px; font-size:12px; }
+}
 @media (max-width:420px) {
   .mobile-hud-name { display:none; }
   .mobile-health { display:none; }

@@ -135,12 +135,12 @@ export function GuildHallPanel({
             <div className="text-center bg-[#e0d4b8] p-3 rounded border border-[#8b7355]">
               {isRaise && applicationResult.oldWage != null && (
                 <p className="text-xs text-[#6b5a42] mb-1">
-                  {t('panelGuild.currentWageLabel')} <span className="line-through text-[#8b7355]">${applicationResult.oldWage}/hour</span>
+                  {t('panelGuild.currentWageLabel')} <span className="line-through text-[#8b7355]">{applicationResult.oldWage}g/hour</span>
                 </p>
               )}
               <p className="text-xs text-[#6b5a42]">{isRaise ? t('panelGuild.newWage') : t('panelGuild.offeredWage')}</p>
               <p className="text-2xl font-mono font-bold text-[#c9a227]">
-                ${applicationResult.offeredWage}/hour
+                {applicationResult.offeredWage}g/hour
               </p>
               <p className="text-xs text-[#8b7355]">
                 {t('panelGuild.marketRateNote')}

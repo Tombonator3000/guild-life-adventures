@@ -175,7 +175,10 @@ interface JonesSectionHeaderProps {
 // Section header for sub-sections within a panel
 export function JonesSectionHeader({ title, className = '' }: JonesSectionHeaderProps) {
   return (
-    <div className={`bg-[#8b7355] text-white px-3 py-1 font-bold text-sm mb-1 ${className}`}>
+    <div
+      data-section-header="true"
+      className={`bg-[#8b7355] text-white px-3 py-1 font-bold text-sm mt-3 first:mt-0 mb-1 ${className}`}
+    >
       {title}
     </div>
   );

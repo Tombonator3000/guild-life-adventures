@@ -14,10 +14,12 @@ export function RoomScene({isNoble,ownedAppliances,brokenAppliances,ownedDurable
   const selectedId = selected && ids.includes(selected) ? selected : null;
   const item = selectedId ? getAppliance(selectedId) ?? getItem(selectedId) : null;
   const base = `${import.meta.env.BASE_URL}home/`;
+  const roomBackdrop = `${base}${isNoble ? 'noble' : 'slums'}-room.webp`;
   return <div className="home-room" aria-label={isNoble?'Noble Heights home':'Slums home'}>
     <div className="home-room-view">
+      <div className="home-room-ambient" style={{ backgroundImage: `url(${roomBackdrop})` }} aria-hidden="true" />
       <svg viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid meet" aria-label="Your furnished room">
-        <image href={`${base}${isNoble?'noble':'slums'}-room.webp`} width="1536" height="1024" />
+        <image href={roomBackdrop} width="1536" height="1024" />
         {ids.sort((a,b)=>ROOM_ITEMS[a].y-ROOM_ITEMS[b].y).map(id=>{
           const pos=ROOM_ITEMS[id], broken=brokenAppliances.includes(id);
           const label = (getAppliance(id) ?? getItem(id))?.name ?? pos.label;

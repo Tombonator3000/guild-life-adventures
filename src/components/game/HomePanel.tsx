@@ -195,15 +195,15 @@ export function HomePanel({
         <div
           className="shrink-0 px-3 py-1.5 flex items-center gap-2 flex-wrap"
           style={{
-            background: isNoble ? 'rgba(74,53,104,0.6)' : 'rgba(45,34,24,0.6)',
-            borderTop: `1px solid ${isNoble ? '#6a4a8a' : '#5a4a3a'}`,
-            fontSize: 'clamp(0.45rem, 0.8vw, 0.65rem)',
+            background: isNoble ? 'rgba(74,53,104,0.72)' : 'rgba(45,34,24,0.78)',
+            borderTop: `1px solid ${isNoble ? '#6a4a8a' : '#6a5640'}`,
+            fontSize: 'clamp(0.68rem, 0.9vw, 0.78rem)',
           }}
         >
-          <span style={{ color: isNoble ? '#c8aae8' : '#b89a72', fontWeight: 'bold' }}>
+          <span style={{ color: isNoble ? '#d8bff2' : '#e5c690', fontWeight: 'bold' }}>
             Wardrobe:
           </span>
-          <span style={{ color: isNoble ? '#e0c8f0' : '#d4c4a4' }}>
+          <span style={{ color: isNoble ? '#f0e2fa' : '#f3e6cc' }}>
             Active: {player.clothingCondition}%
           </span>
           {player.backupOutfit !== null ? (
@@ -232,7 +232,7 @@ export function HomePanel({
               </button>
             </>
           ) : (
-            <span style={{ color: isNoble ? '#9a8aaa' : '#8a7a5a', fontStyle: 'italic' }}>
+            <span style={{ color: isNoble ? '#d4c4e8' : '#d8c5a2', fontStyle: 'italic' }}>
               No backup — buy a second outfit at the Armory
             </span>
           )}
