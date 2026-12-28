@@ -170,27 +170,4 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return undefined;
-          if (id.includes("/three/")) return "vendor-three";
-          if (id.includes("/recharts/") || id.includes("/d3-") || id.includes("/lodash")) return "vendor-charts";
-          if (id.includes("/mqtt/")) return "vendor-mqtt";
-          if (id.includes("/@radix-ui/")) return "vendor-radix";
-          if (
-            id.includes("/react/") ||
-            id.includes("/react-dom/") ||
-            id.includes("/react-router") ||
-            id.includes("/scheduler/") ||
-            id.includes("/zustand/")
-          ) {
-            return "vendor-react";
-          }
-          return undefined;
-        },
-      },
-    },
-  },
 }));
