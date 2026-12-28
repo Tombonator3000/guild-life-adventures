@@ -301,7 +301,6 @@ export function useOnlineGame() {
       unsubDisconnect();
       unsubReconnect();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHost]);
 
   // Host: Handle lobby messages from guests

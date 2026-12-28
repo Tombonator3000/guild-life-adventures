@@ -10,7 +10,7 @@ interface BoardEnvironmentProps { centerPanel: BoardRect; animationLayers?: Anim
 
 export function BoardEnvironment({centerPanel, animationLayers}: BoardEnvironmentProps) {
   const environment=useEnvironment();
-  const {policy,weather}=environment;
+  const { policy } = environment;
   if (!policy.enabled) return null;
   return <div className="board-environment" aria-hidden="true" data-paused={!policy.running} data-detail={policy.quality}>
     <WorldCanvas centerPanel={centerPanel} animationLayers={animationLayers} />

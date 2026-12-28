@@ -24,7 +24,7 @@ import { GameBoardAuxiliaryLayer } from './GameBoardAuxiliaryLayer';
 import { GameBoardCanvas } from './GameBoardCanvas';
 import { GameBoardCenterPanel } from './GameBoardCenterPanel';
 import { GameBoardSidePanels } from './GameBoardSidePanels';
-import { useShadowfingersModal } from './ShadowfingersModal';
+import { useShadowfingersModal } from '@/hooks/useShadowfingersModal';
 
 export function GameBoard() {
   const {

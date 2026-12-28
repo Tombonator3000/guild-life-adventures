@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { useGameStore } from '@/store/gameStore';
-import { STARTING_AGE, AGE_INTERVAL, ELDER_AGE, ELDER_HEALTH_DECAY, HEALTH_CRISIS_AGE, HEALTH_CRISIS_DAMAGE } from '@/types/game.types';
+import { STARTING_AGE, AGE_INTERVAL, ELDER_HEALTH_DECAY } from '@/types/game.types';
 import { setGameOption } from '@/data/gameOptions';
 
 let playerId: string;
@@ -215,14 +215,13 @@ describe('Age System - Health Crisis (50+)', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.01);
     setWeek(2);
     setPlayerAge(45);
-    const hpBefore = getPlayer().health;
-    useGameStore.getState().processWeekEnd();
-    const p = getPlayer();
-    // Health may change from starvation (food=0), but not from age crisis
-    // Set food to prevent starvation interference
+    // Set food to prevent starvation interference before processing week end
     useGameStore.setState((state) => ({
       players: state.players.map(p => p.id === playerId ? { ...p, foodLevel: 100 } : p),
     }));
+    const hpBefore = getPlayer().health;
+    useGameStore.getState().processWeekEnd();
+    expect(getPlayer().health).toBe(hpBefore);
   });
 });
 

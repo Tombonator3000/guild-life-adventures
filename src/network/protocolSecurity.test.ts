@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGameStore } from '@/store/gameStore';
+import { CLEAR_WEATHER } from '@/data/weather';
 import { executeAction } from './networkState';
 import {
   processGuestActionRequest,
@@ -22,7 +23,7 @@ describe('guest action protocol security', () => {
     useGameStore.setState(state => ({
       phase: 'playing',
       currentPlayerIndex: 0,
-      weather: null,
+      weather: { ...CLEAR_WEATHER },
       players: state.players.map((player, index) => index === 0
         ? { ...player, gold: 1000, currentLocation: 'general-store' as const, hadRandomEventThisTurn: true }
         : player),

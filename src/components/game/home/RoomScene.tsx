@@ -3,8 +3,6 @@ import { getAppliance, getItem } from '@/data/items';
 import { ROOM_ITEMS } from './roomLayout';
 import './room.css';
 
-// Kept for the editor/legacy appliance legend; gameplay uses scene coordinates.
-export const APPLIANCE_POSITIONS = Object.fromEntries(Object.entries(ROOM_ITEMS).map(([id,p]) => [id, {left:`${p.x/15.36}%`,bottom:`${100-(p.y+p.height)/10.24}%`,icon:'',label:p.label}]));
 interface RoomSceneProps {
   isNoble: boolean;
   ownedAppliances: string[]; brokenAppliances: string[]; ownedDurables: string[];

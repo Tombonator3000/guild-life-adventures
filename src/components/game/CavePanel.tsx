@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import type { Player } from '@/types/game.types';
 import {
-  Sparkles,
   Lock,
   CheckCircle,
   ChevronDown,
   ChevronRight,
-  Clock,
   Skull,
-  Heart,
   BookOpen,
-  AlertTriangle,
   Trophy,
   Star,
 } from 'lucide-react';
@@ -94,30 +90,6 @@ function formatEquipmentWear(loss: EquipmentDurabilityLoss): string | null {
   if (loss.armorLoss > 0) parts.push(`Armor -${loss.armorLoss}`);
   if (loss.shieldLoss > 0) parts.push(`Shield -${loss.shieldLoss}`);
   return parts.length > 0 ? `Equipment wear: ${parts.join(', ')} durability` : null;
-}
-
-/**
- * Fires the appropriate toast for a completed combat run.
- * Pure side-effect helper — only shows notifications, mutates no state.
- */
-function showCombatOutcomeToast(result: CombatRunResult, floor: DungeonFloor): void {
-  if (result.success) {
-    const firstClearBonus = result.isFirstClear
-      ? `, +${floor.happinessOnClear} happiness, +${floor.dependabilityOnClear} dep`
-      : '';
-    toast.success(
-      `Floor ${floor.id}: ${floor.name} — ${result.isFirstClear ? 'CLEARED!' : 'Completed!'} ` +
-        `+${result.goldEarned}g, -${result.totalDamage} HP` + firstClearBonus,
-      { duration: 5000 },
-    );
-  } else if (result.retreated) {
-    toast(`Floor ${floor.id}: ${floor.name} — Retreated. +${result.goldEarned}g`, { duration: 4000 });
-  } else {
-    toast.error(
-      `Floor ${floor.id}: ${floor.name} — Defeated! +${result.goldEarned}g, -${result.totalDamage} HP`,
-      { duration: 5000 },
-    );
-  }
 }
 
 // ─── E4: Post-combat loot summary panel ─────────────────────────

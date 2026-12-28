@@ -8,7 +8,6 @@ import {
   loadAchievements,
   subscribeAchievements,
   getAllAchievementsWithStatus,
-  type AchievementProgress,
 } from '@/data/achievements';
 
 export function useAchievements() {

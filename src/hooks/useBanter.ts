@@ -38,7 +38,7 @@ export function useBanter() {
     }
 
     // 40% chance for context-aware banter if player data is available
-    let banter = null;
+    let banter: ReturnType<typeof getRandomBanter> = null;
     if (player && allPlayers && Math.random() < 0.4) {
       banter = getContextBanter(locationId, player, allPlayers);
     }

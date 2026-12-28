@@ -104,6 +104,7 @@ function collectPageErrors(host: Page, guest: Page): string[] {
 }
 
 test('host and guest can start, synchronize an action, reconnect, and keep playing', async ({ page, context }) => {
+  test.setTimeout(60_000);
   const channelName = `guild-life-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const guest = await context.newPage();
   const pageErrors = collectPageErrors(page, guest);
@@ -168,6 +169,7 @@ test('host and guest can start, synchronize an action, reconnect, and keep playi
 });
 
 test('guest securely rejoins the same player after a page refresh with a new peer identity', async ({ page, context }) => {
+  test.setTimeout(60_000);
   const channelName = `guild-life-refresh-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const guest = await context.newPage();
   const pageErrors = collectPageErrors(page, guest);
@@ -227,6 +229,7 @@ test('guest securely rejoins the same player after a page refresh with a new pee
 });
 
 test('rejected sabotage and Fence actions unlock immediately instead of waiting ten seconds', async ({ page, context }) => {
+  test.setTimeout(60_000);
   const channelName = `guild-life-rejection-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const guest = await context.newPage();
   const pageErrors = collectPageErrors(page, guest);

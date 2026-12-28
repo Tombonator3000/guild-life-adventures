@@ -5,7 +5,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
 import type { ChatMessage } from '@/network/types';
-import { EmotePanel, isEmoteMessage, getEmoteFromMessage, EmoteBubble } from './EmotePanel';
+import { EmotePanel, EmoteBubble } from './EmotePanel';
+import { isEmoteMessage, getEmoteFromMessage } from './emoteUtils';
 
 interface ChatPanelProps {
   messages: ChatMessage[];
@@ -28,19 +29,20 @@ export function ChatPanel({ messages, onSend, playerName, playerColor }: ChatPan
       const newUnread = messages.length - lastSeenCountRef.current;
       if (newUnread > 0) setUnreadCount(prev => prev + newUnread);
       lastSeenCountRef.current = messages.length;
+    } else {
+      lastSeenCountRef.current = messages.length;
     }
   }, [messages.length, isOpen]);
 
   // Reset unread count and scroll to bottom when opening
   useEffect(() => {
-    if (isOpen) {
-      setUnreadCount(0);
-      lastSeenCountRef.current = messages.length;
-      setTimeout(() => {
-        bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-        inputRef.current?.focus();
-      }, 50);
-    }
+    if (!isOpen) return;
+    setUnreadCount(0);
+    const timer = window.setTimeout(() => {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+      inputRef.current?.focus();
+    }, 50);
+    return () => window.clearTimeout(timer);
   }, [isOpen]);
 
   // Scroll to bottom on new messages when open
@@ -69,15 +71,18 @@ export function ChatPanel({ messages, onSend, playerName, playerColor }: ChatPan
   // Track emote bubbles to display on the board
   const [activeEmotes, setActiveEmotes] = useState<{ key: number; msg: ChatMessage }[]>([]);
   const emoteKeyRef = useRef(0);
+  const lastEmoteMsgRef = useRef<ChatMessage | null>(null);
 
   useEffect(() => {
     if (messages.length === 0) return;
     const last = messages[messages.length - 1];
+    if (last === lastEmoteMsgRef.current) return;
+    lastEmoteMsgRef.current = last;
     if (isEmoteMessage(last.text)) {
       const key = ++emoteKeyRef.current;
       setActiveEmotes(prev => [...prev, { key, msg: last }]);
     }
-  }, [messages.length]);
+  }, [messages]);
 
   return (
     <div className="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-2">

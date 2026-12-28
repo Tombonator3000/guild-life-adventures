@@ -3,7 +3,7 @@
 // Players apply for jobs and get accepted/rejected based on qualifications
 
 import { useState, useMemo } from 'react';
-import { Briefcase, ChevronLeft, GraduationCap, Shirt, Clock, Star, X, Check } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useTranslation } from '@/i18n';
 import { playSFX } from '@/audio/sfxManager';
 import { LocationActions } from './LocationPages';
@@ -14,9 +14,7 @@ import {
   applyForJob,
   type Employer,
   type Job,
-  type JobOffer,
   type JobApplicationResult,
-  CAREER_LEVEL_NAMES,
 } from '@/data/jobs';
 import { DEGREES, type DegreeId } from '@/data/education';
 import type { Player } from '@/types/game.types';
@@ -24,7 +22,6 @@ import { CLOTHING_TIER_LABELS, meetsClothingRequirement } from '@/data/items';
 import {
   JonesSectionHeader,
   JonesListItem,
-  JonesMenuItem,
   JonesInfoRow,
   JonesButton,
 } from './JonesStylePanel';
@@ -56,7 +53,7 @@ export function GuildHallPanel({
     oldWage?: number;
   } | null>(null);
   useLocationContentReset(`${selectedEmployer?.id ?? 'employers'}:${applicationResult?.job.id ?? 'list'}`);
-  const employers = getEmployers();
+  const employers = useMemo(() => getEmployers(), []);
 
   // Pre-calculate ALL wages once per week (deterministic per job per week)
   const marketWages = useMemo(() => {
@@ -68,7 +65,7 @@ export function GuildHallPanel({
       }
     }
     return wages;
-  }, [priceModifier, week]);
+  }, [employers, priceModifier, week]);
 
   const handleSelectEmployer = (employer: Employer) => {
     setSelectedEmployer(employer);

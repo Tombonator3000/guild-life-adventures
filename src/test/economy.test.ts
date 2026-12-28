@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useGameStore } from '@/store/gameStore';
-import { getInitialStockPrices } from '@/data/stocks';
 import { LOAN_MIN_SHIFTS_REQUIRED } from '@/types/game.types';
 
 let playerId: string;

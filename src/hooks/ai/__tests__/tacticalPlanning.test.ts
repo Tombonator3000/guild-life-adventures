@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { useGameStore } from '@/store/gameStore';
+import { CLEAR_WEATHER } from '@/data/weather';
 import type { Player } from '@/types/game.types';
 import { DEGREES } from '@/data/education';
 import { generateActions } from '../actionGenerator';
@@ -16,7 +17,7 @@ const hard = { ...DIFFICULTY_SETTINGS.hard, mistakeChance: 0 };
 
 function configure(overrides: Partial<Player> = {}, priceModifier = 1) {
   useGameStore.setState(s => ({
-    phase: 'playing', currentPlayerIndex: 1, week: 1, priceModifier, weather: null,
+    phase: 'playing', currentPlayerIndex: 1, week: 1, priceModifier, weather: { ...CLEAR_WEATHER },
     players: s.players.map((p, i) => i === 1 ? {
       ...p, gold: 500, foodLevel: 80, health: 100, happiness: 60,
       clothingCondition: 90, relaxation: 40, currentLocation: 'academy',

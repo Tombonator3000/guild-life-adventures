@@ -27,7 +27,7 @@ import type { ActionContext } from './actionContext';
 
 /** Get a job if unemployed */
 function generateJobSeekingActions(ctx: ActionContext): AIAction[] {
-  const { player, currentLocation, moveCost } = ctx;
+  const { player, currentLocation } = ctx;
   if (player.currentJob || player.timeRemaining <= 8) return [];
 
   const bestJob = getBestAvailableJob(player, ctx.rivals);

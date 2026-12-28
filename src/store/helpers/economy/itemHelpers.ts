@@ -1,6 +1,6 @@
 import type { SetFn, GetFn } from '../../storeTypes';
 
-export function createItemActions(set: SetFn, get: GetFn) {
+export function createItemActions(set: SetFn, _get: GetFn) {
   return {
     buyItem: (playerId: string, itemId: string, cost: number) => {
       set((state) => ({

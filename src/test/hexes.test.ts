@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { useGameStore } from '@/store/gameStore';
 import { setGameOption } from '@/data/gameOptions';
 import {
@@ -6,7 +6,6 @@ import {
   isLocationHexed,
   getShadowMarketHexStock,
   getEnchanterHexStock,
-  rollHexDrop,
   getHexPrice,
   LOCATION_HEXES,
   PERSONAL_CURSES,

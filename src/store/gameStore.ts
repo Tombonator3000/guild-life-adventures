@@ -1,13 +1,10 @@
 import { create } from 'zustand';
 import type {
   Player,
-  LocationId,
-  GoalSettings,
   DegreeId,
   AIDifficulty,
 } from '@/types/game.types';
 import { PLAYER_COLORS, AI_COLOR, AI_OPPONENTS, HOURS_PER_TURN, STARTING_AGE } from '@/types/game.types';
-import type { AIConfig } from '@/types/game.types';
 import { getInitialStockPrices, getInitialPriceHistory } from '@/data/stocks';
 import { CLEAR_WEATHER } from '@/data/weather';
 import type { WeatherType, WeatherParticle } from '@/data/weather';

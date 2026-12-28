@@ -57,7 +57,7 @@ describe('AI turn execution and presentation', () => {
       traces[run].push(`${a.type}:${a.location ?? ''}:${JSON.stringify(a.details ?? {})}`);
       return original(p, a, s);
     });
-    const results = [];
+    const results: ReturnType<typeof useGameStore.getState>['players'][] = [];
     for (run = 0; run < 2; run++) {
       useGameStore.setState({ ...initial, skipAITurn: run === 1 });
       const hook = renderHook(() => useGrimwaldAI('hard'));

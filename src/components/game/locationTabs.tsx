@@ -45,12 +45,13 @@ export function getWorkInfo(locationId: LocationId, ctx: LocationTabContext): Wo
   const hours = Math.min(currentJobData.hoursPerShift, player.timeRemaining);
   const preview = getWorkPreview(player, hours, ctx.week, ctx.activeFestival);
   const threshold = CLOTHING_THRESHOLDS[currentJobData.requiredClothing];
+  const requiredClothingLabel = CLOTHING_TIER_LABELS[currentJobData.requiredClothing as keyof typeof CLOTHING_TIER_LABELS] ?? currentJobData.requiredClothing;
   const blockedReason = player.timeRemaining <= 0
     ? 'No hours left this week.'
     : player.clothingCondition <= 0
       ? 'Buy clothing before you can work.'
       : player.clothingCondition < threshold
-        ? `This job needs ${CLOTHING_TIER_LABELS[currentJobData.requiredClothing]} clothing. Buy or change your outfit first.`
+        ? `This job needs ${requiredClothingLabel} clothing. Buy or change your outfit first.`
         : null;
   return {
     jobName: currentJobData.name,

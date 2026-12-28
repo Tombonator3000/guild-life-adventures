@@ -5,7 +5,7 @@
  */
 
 import type { Player, LocationId } from '@/types/game.types';
-import type { DifficultySettings, GoalProgress, ResourceUrgency, AIAction, AIPersonality } from '../types';
+import type { DifficultySettings, GoalProgress, ResourceUrgency, AIPersonality } from '../types';
 
 export interface ActionContext {
   player: Player;

@@ -8,7 +8,7 @@ import {
 import { GENERAL_STORE_ITEMS, getItemPrice } from '@/data/items';
 import { NEWSPAPER_COST, generateNewspaper } from '@/data/newspaper';
 import { PLAYER_RULE_TEXT, PLAYER_RULE_VALUES } from '@/data/playerFacingRules';
-import { itemToPreview } from './ItemPreview';
+import { itemToPreview } from './itemPreviewUtils';
 import { NewspaperModal } from './NewspaperModal';
 import { toast } from 'sonner';
 import { useTranslation } from '@/i18n';

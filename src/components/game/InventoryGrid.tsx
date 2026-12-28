@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { useState, useRef, useCallback } from 'react';
 import { ItemIcon } from './ItemIcon';
-import { ARMORY_ITEMS, GENERAL_STORE_ITEMS, ENCHANTER_ITEMS, getAppliance, calculateCombatStats, TEMPER_BONUS, type Item } from '@/data/items';
+import { ARMORY_ITEMS, GENERAL_STORE_ITEMS, ENCHANTER_ITEMS, getAppliance, calculateCombatStats, TEMPER_BONUS } from '@/data/items';
 import type { Player, EquipmentSlot } from '@/types/game.types';
 import { useGameStore } from '@/store/gameStore';
 import { getGameOption } from '@/data/gameOptions';
@@ -283,7 +283,7 @@ export function InventoryGrid({ player }: InventoryGridProps) {
                 onDragEnd={handleDragEnd}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
-                isDragTarget={!!draggedItem && draggedItem.equipped}
+                isDragTarget={Boolean(draggedItem?.equipped)}
               />
             );
           })}
@@ -335,7 +335,7 @@ interface EquipSlotProps {
 }
 
 function EquipSlot({
-  slot,
+  slot: _slot,
   label,
   item,
   onDrop,

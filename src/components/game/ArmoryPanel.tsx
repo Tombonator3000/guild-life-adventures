@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Player, EquipmentSlot } from '@/types/game.types';
 import { ARMORY_ITEMS, getItemPrice, calculateCombatStats, getClothingTier, CLOTHING_TIER_LABELS, MAX_DURABILITY } from '@/data/items';
-import { itemToPreview, useItemPreview } from './ItemPreview';
+import { itemToPreview, useItemPreview } from './itemPreviewUtils';
 import { ItemIcon } from './ItemIcon';
 import { useGameStore } from '@/store/gameStore';
 import { useTranslation } from '@/i18n';

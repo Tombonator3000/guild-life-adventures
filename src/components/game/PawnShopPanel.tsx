@@ -1,6 +1,6 @@
 // Guild Life - The Fence (Pawn Shop) Panel
 
-import { Coins, ShoppingBag, Dices, Package, Sparkles, AlertTriangle, RotateCcw } from 'lucide-react';
+import { ShoppingBag, Dices, Package, Sparkles, AlertTriangle, RotateCcw } from 'lucide-react';
 import type { Player } from '@/types/game.types';
 import { getItem, getAppliance, getPawnValue, getPawnSalePrice, getRedeemPrice, APPLIANCES } from '@/data/items';
 import { useGameStore } from '@/store/gameStore';

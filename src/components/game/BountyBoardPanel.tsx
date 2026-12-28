@@ -1,14 +1,12 @@
 // BountyBoardPanel - Separate tab for weekly bounties + Guild Pass purchase
 // Bounties are free (no Guild Pass required). Quests and chains require Guild Pass.
 
-import { Check, X, Scroll, MapPin } from 'lucide-react';
+import { Check, X, MapPin } from 'lucide-react';
 import { playSFX } from '@/audio/sfxManager';
 import {
   getWeeklyBounties,
   getBounty,
   getScaledQuestGold,
-  getScaledQuestHappiness,
-  getReputationGoldMultiplier,
   getQuestLocationObjectives,
   allLocationObjectivesDone,
 } from '@/data/quests';

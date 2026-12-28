@@ -58,7 +58,7 @@ describe('useGameBoardAnimationSync', () => {
         startRemoteAnimation,
         clearRemoteAnimation,
       }),
-      { initialProps: { animatingPlayer: 'local-player' } },
+      { initialProps: { animatingPlayer: 'local-player' as string | null } },
     );
 
     expect(startRemoteAnimation).not.toHaveBeenCalled();

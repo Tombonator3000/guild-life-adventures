@@ -1,7 +1,7 @@
 // Guild Life - Job Utility Functions
 
 import type { DegreeId } from '@/types/game.types';
-import type { ClothingRequirement, Job, JobOffer, Employer, JobApplicationResult } from './types';
+import type { Job, JobOffer, Employer, JobApplicationResult } from './types';
 import { ALL_JOBS } from './definitions';
 import { CLOTHING_THRESHOLDS, getClothingTier, CLOTHING_TIER_LABELS } from '@/data/items';
 

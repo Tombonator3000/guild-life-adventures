@@ -11,7 +11,7 @@ import type { Player, GoalSettings } from '@/types/game.types';
 import { GoalProgress } from './GoalProgress';
 import { InventoryGrid } from './InventoryGrid';
 import { getGameOption } from '@/data/gameOptions';
-import { GUILD_RANK_NAMES, GUILD_RANK_INDEX, HOURS_PER_TURN } from '@/types/game.types';
+import { GUILD_RANK_NAMES, HOURS_PER_TURN } from '@/types/game.types';
 import { HOUSING_DATA } from '@/data/housing';
 import { getJob } from '@/data/jobs';
 import { CharacterPortrait } from './CharacterPortrait';

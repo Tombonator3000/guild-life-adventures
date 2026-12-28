@@ -1,7 +1,7 @@
 import type { ZoneConfig, LocationId, CenterPanelLayout, LayoutElementId, LayoutElement, AnimationLayerConfig } from '@/types/game.types';
 import type { MovementWaypoint } from '@/data/locations';
 import type { CenterPanelConfig, EditorMode } from '@/hooks/useZoneEditorState';
-import { LAYOUT_ELEMENT_LABELS, DEFAULT_LAYOUT, DEFAULT_ANIMATION_LAYERS, DEFAULT_MOBILE_CENTER_PANEL, DEFAULT_MOBILE_LAYOUT } from '@/hooks/useZoneEditorState';
+import { LAYOUT_ELEMENT_LABELS, DEFAULT_LAYOUT, DEFAULT_ANIMATION_LAYERS, DEFAULT_MOBILE_LAYOUT } from '@/hooks/useZoneEditorState';
 
 const LAYOUT_ELEMENT_IDS: LayoutElementId[] = ['npc', 'text', 'itemPreview'];
 

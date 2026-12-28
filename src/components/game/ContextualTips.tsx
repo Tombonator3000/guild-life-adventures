@@ -47,7 +47,7 @@ const CONTEXTUAL_TIPS: ContextualTip[] = [
   },
   {
     id: 'rent-due-soon',
-    condition: (p, w) => p.weeksSinceRent >= 3 && p.housing !== 'homeless' && !p.isAI,
+    condition: (p) => p.weeksSinceRent >= 3 && p.housing !== 'homeless' && !p.isAI,
     title: 'Rent Due Soon!',
     message: 'Rent is due next week! Make sure you have enough gold or your wages will be garnished.',
     highlightTarget: 'landlord',

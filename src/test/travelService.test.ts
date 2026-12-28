@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ALLOWED_GUEST_ACTIONS } from '@/network/types';
 import { validateGuestActionArgs, validateGuestActionRequest } from '@/network/actionValidation';
 import { useGameStore } from '@/store/gameStore';
+import { CLEAR_WEATHER } from '@/data/weather';
 import { calculateCanonicalTravelCost } from '@/store/helpers/travelServiceHelpers';
 import type { LocationId } from '@/types/game.types';
 
@@ -17,7 +18,7 @@ function preparePlayer(overrides: Record<string, unknown> = {}) {
   useGameStore.setState({ networkMode: 'local' });
   useGameStore.getState().startNewGame(['Traveler'], false, goals);
   useGameStore.setState(state => ({
-    weather: null,
+    weather: { ...CLEAR_WEATHER },
     players: state.players.map(player => ({
       ...player,
       currentLocation: 'general-store' as const,

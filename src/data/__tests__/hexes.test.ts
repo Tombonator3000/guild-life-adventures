@@ -5,7 +5,6 @@ import {
   LOCATION_HEXES,
   PERSONAL_CURSES,
   SABOTAGE_HEXES,
-  LEGENDARY_HEX,
   getShadowMarketHexStock,
   getEnchanterHexStock,
   getHexPrice,

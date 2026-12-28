@@ -3,7 +3,7 @@
  * Displayed as a tab in locations that have reputation unlocks.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Player } from '@/types/game.types';
 import { getReputationUnlocks, getReputationTier, getTierLabel } from '@/data/reputation';
 import { JonesMenuItem, JonesSectionHeader } from './JonesStylePanel';
@@ -30,7 +30,10 @@ export function ReputationPanel({ player, locationId, priceModifier, onPurchase 
   const infamyTier = getReputationTier(infamy);
   const [pending, setPending] = useState<PendingPurchase | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const purchasedUnlocks = player.purchasedReputationUnlocks ?? [];
+  const purchasedUnlocks = useMemo(
+    () => player.purchasedReputationUnlocks ?? [],
+    [player.purchasedReputationUnlocks],
+  );
   const availableUnlocks = getReputationUnlocks(locationId, fame, infamy, purchasedUnlocks);
 
   useEffect(() => {

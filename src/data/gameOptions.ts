@@ -80,8 +80,9 @@ export function loadGameOptions(): GameOptions {
     }
     const stored = JSON.parse(raw);
     // Merge with defaults to handle new options added in future versions
-    cachedOptions = { ...DEFAULT_OPTIONS, ...stored };
-    return cachedOptions;
+    const merged: GameOptions = { ...DEFAULT_OPTIONS, ...stored };
+    cachedOptions = merged;
+    return merged;
   } catch {
     cachedOptions = { ...DEFAULT_OPTIONS };
     return cachedOptions;

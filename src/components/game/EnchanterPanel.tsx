@@ -3,7 +3,7 @@
 
 import { useGameStore } from '@/store/gameStore';
 import { getEnchanterAppliances, getAppliance } from '@/data/items';
-import { applianceToPreview, useItemPreview } from './ItemPreview';
+import { applianceToPreview, useItemPreview } from './itemPreviewUtils';
 import { Sparkles, Wrench } from 'lucide-react';
 import type { Player } from '@/types/game.types';
 import { toast } from 'sonner';

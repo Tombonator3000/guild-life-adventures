@@ -6,7 +6,7 @@
 // src/assets/shadowfingers.jpg
 
 import { useState, useEffect } from 'react';
-import { useGameStore, type ShadowfingersEvent } from '@/store/gameStore';
+import type { ShadowfingersEvent } from '@/store/gameStore';
 import type { StreetRobberyResult, ApartmentRobberyResult } from '@/data/shadowfingers';
 import { Skull } from 'lucide-react';
 import { playSFX } from '@/audio/sfxManager';
@@ -122,15 +122,4 @@ export function ShadowfingersModal({ event, onDismiss }: ShadowfingersModalProps
       </div>
     </div>
   );
-}
-
-// Hook to use Shadowfingers modal state
-export function useShadowfingersModal() {
-  const shadowfingersEvent = useGameStore((state) => state.shadowfingersEvent);
-  const dismissShadowfingersEvent = useGameStore((state) => state.dismissShadowfingersEvent);
-
-  return {
-    event: shadowfingersEvent,
-    dismiss: dismissShadowfingersEvent,
-  };
 }

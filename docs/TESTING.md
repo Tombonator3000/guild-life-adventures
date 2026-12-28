@@ -37,7 +37,7 @@ Playwright og FFmpeg-kontrollen kjøres separat fordi nettleser- og medieverktø
 - **E2E-enheter og tilgjengelighet:** smal mobil, iPad-størrelse med touch, responsiv rotasjon, tastaturnavigasjon og blokkering av spillsnarveier i modal.
 - **Release-smoke:** publisert GitHub Pages-side og `version.json` må kunne hentes etter deploy.
 
-Alle Playwright-tester bruker et felles diagnostikk-fixture. Konsollmeldinger, sidefeil og feilede nettverkskall legges ved testresultatet. Ved feil beholdes også skjermbilde, trace og video i `test-results`.
+Alle Playwright-tester bruker et felles diagnostikk-fixture. Konsollmeldinger, sidefeil og feilede nettverkskall legges ved testresultatet, og uventede `pageerror`-unntak feiler testen automatisk. Ved feil beholdes også skjermbilde, trace og video i `test-results`. I CI kjøres nettlesertestene sharded (4 parallelle jobber med 2 workers hver) mot bygget produksjonsversjon (`vite preview`).
 
 ## Regresjonsregel
 

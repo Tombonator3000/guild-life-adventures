@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { HomeItemPositions } from '@/types/game.types';
 
 /** All items that can appear in a player's home room */
-export const ALL_HOME_ITEMS: { id: string; icon: string; label: string; type: 'appliance' | 'durable' }[] = [
+const ALL_HOME_ITEMS: { id: string; icon: string; label: string; type: 'appliance' | 'durable' }[] = [
   // Appliances
   { id: 'scrying-mirror',       icon: '\u{1FA9E}', label: 'Scrying Mirror',    type: 'appliance' },
   { id: 'simple-scrying-glass', icon: '\u{1F52E}', label: 'Scrying Glass',     type: 'appliance' },

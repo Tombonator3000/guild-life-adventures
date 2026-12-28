@@ -75,8 +75,9 @@ function requestWorldLeaderboard(
       if (!isWorldLeaderboardOutgoingMessage(parsed)) return;
 
       const scores = sortWorldScores(sanitizeWorldScoreEntries(parsed.scores));
-      if (parsed.error) {
-        finish(() => reject(new Error(leaderboardErrorMessage(parsed.error))));
+      const { error } = parsed;
+      if (error) {
+        finish(() => reject(new Error(leaderboardErrorMessage(error))));
         return;
       }
 

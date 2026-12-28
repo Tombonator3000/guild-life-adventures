@@ -6,7 +6,6 @@
 import type { DungeonEncounter, DungeonFloor, DungeonModifier } from './dungeon';
 import { calculateEducationBonuses, generateFloorEncounters, rollDungeonModifier } from './dungeon';
 import { DURABILITY_LOSS, DEFAULT_DURABILITY_LOSS } from './items';
-import type { DegreeId } from '@/types/game.types';
 import { rollHexDrop } from './hexes';
 import { getGameOption } from './gameOptions';
 

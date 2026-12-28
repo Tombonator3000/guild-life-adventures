@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { generateRivalryActions } from '../rivalryActions';
 import type { ActionContext } from '../actionContext';
 import type { Player } from '@/types/game.types';
@@ -66,6 +66,7 @@ function makePlayer(overrides: Partial<Player> = {}): Player {
     weeklyWageEarned: 0,
     totalEarned: 0,
     totalSpent: 0,
+    ...overrides,
   } as unknown as Player;
 }
 
@@ -155,7 +156,6 @@ describe('generateRivalryActions', () => {
     });
 
     const actions = generateRivalryActions(ctx);
-    const bankAction = actions.find(a => a.type === 'deposit-bank');
     // May or may not generate depending on rival threat assessment
     // Just verify no errors and valid actions
     for (const action of actions) {
@@ -185,7 +185,6 @@ describe('generateRivalryActions', () => {
     });
 
     const actions = generateRivalryActions(ctx);
-    const studyAction = actions.find(a => a.type === 'study');
     // Study race should trigger when rival is education-focused and threatening
     // Verify we get valid actions without errors
     for (const action of actions) {
