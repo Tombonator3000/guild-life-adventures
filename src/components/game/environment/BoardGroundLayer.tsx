@@ -1,4 +1,4 @@
-import gameBoard from '@/assets/game-board.jpeg';
+import gameBoard from '@/assets/game-board.webp';
 import type { BoardRect } from './effectAnchors';
 import { GroundCloudShadows } from './GroundCloudShadows';
 import { HeatShimmer } from './HeatShimmer';

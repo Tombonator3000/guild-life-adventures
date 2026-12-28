@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const sourcePath = new URL('../src/assets/game-board.jpeg', import.meta.url).pathname;
+const sourcePath = new URL('../assets-src/game-board.jpeg', import.meta.url).pathname;
 const outputDir = new URL('../public/board3d/backgrounds/', import.meta.url).pathname;
 
 // Crops are deliberately explicit: this keeps the 2D reference board intact while

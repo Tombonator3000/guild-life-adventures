@@ -3,7 +3,7 @@ import {
   OrthographicCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, TextureLoader,
   UnsignedByteType, Vector2, Vector4, WebGLRenderer,
 } from 'three';
-import gameBoard from '@/assets/game-board.jpeg';
+import gameBoard from '@/assets/game-board.webp';
 import type { WeatherType } from '@/data/weather';
 import type { BoardRect } from './effectAnchors';
 import { CLOUD_NOISE_SIZE, cloudBufferSize, cloudStrength, createCloudNoise, type CloudWindDrift } from './cloudShadowModel';

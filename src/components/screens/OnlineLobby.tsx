@@ -11,7 +11,7 @@ import {
 import { CharacterPortrait } from '@/components/game/CharacterPortrait';
 import type { ChatMessage } from '@/network/types';
 import { PortraitPicker } from '@/components/game/PortraitPicker';
-import gameBoard from '@/assets/game-board.jpeg';
+import gameBoard from '@/assets/game-board.webp';
 import { subscribeToGameListings, type GameListing } from '@/network/gameListing';
 
 type LobbyView = 'menu' | 'creating' | 'joining' | 'host-lobby' | 'guest-lobby' | 'browse' | 'spectating';

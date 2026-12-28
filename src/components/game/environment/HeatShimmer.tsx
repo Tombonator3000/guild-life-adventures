@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import gameBoard from '@/assets/game-board.jpeg';
+import gameBoard from '@/assets/game-board.webp';
 import { useEnvironment } from './useEnvironment';
 import type { BoardRect } from './effectAnchors';
 

@@ -2,6 +2,8 @@ import { registerSW } from 'virtual:pwa-register';
 import { useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { createUpdateMonitor } from './appUpdateMonitor';
+import { useGameStore } from '@/store/gameStore';
+import { saveGame } from '@/data/saveLoad';
 
 const RELOAD_KEY = 'guild-reload-count';
 const MAX_RELOADS = 3;
@@ -87,7 +89,6 @@ async function checkForUpdates() {
 
 async function updateApp() {
   // Keep the current local game, including an in-progress cave session, before reload.
-  const [{ useGameStore }, { saveGame }] = await Promise.all([import('@/store/gameStore'), import('@/data/saveLoad')]);
   const state = useGameStore.getState();
   if (state.networkMode !== 'local') {
     toast.info('Finish or leave the online session before updating.');

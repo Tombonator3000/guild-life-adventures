@@ -2,7 +2,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useMemo, useState } from 'react';
 import { BarChart3, Crown, Scroll, Star, Trophy } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
-import gameBoard from '@/assets/game-board.jpeg';
+import gameBoard from '@/assets/game-board.webp';
 import { VictoryEffects } from '@/components/game/VictoryEffects';
 import { getGameOption } from '@/data/gameOptions';
 import { buildPostGameResults, detectGoalProfile } from '@/lib/postGameResults';
