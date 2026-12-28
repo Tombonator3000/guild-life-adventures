@@ -19,3 +19,11 @@ export const ROOM_ITEMS: Record<string, RoomPlacement> = {
   'dictionary': { x:1018,y:350,width:75,height:72,label:'Dictionary' },
   'atlas': { x:1108,y:370,width:107,height:51,label:'Atlas' },
 };
+
+// Kept for the editor/legacy appliance legend; gameplay uses scene coordinates.
+export const APPLIANCE_POSITIONS = Object.fromEntries(
+  Object.entries(ROOM_ITEMS).map(([id, p]) => [
+    id,
+    { left: `${p.x / 15.36}%`, bottom: `${100 - (p.y + p.height) / 10.24}%`, icon: '', label: p.label },
+  ]),
+);

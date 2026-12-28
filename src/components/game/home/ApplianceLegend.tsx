@@ -1,5 +1,5 @@
 import { getAppliance } from '@/data/items';
-import { APPLIANCE_POSITIONS } from './RoomScene';
+import { APPLIANCE_POSITIONS } from './roomLayout';
 
 interface ApplianceLegendProps {
   ownedAppliances: string[];

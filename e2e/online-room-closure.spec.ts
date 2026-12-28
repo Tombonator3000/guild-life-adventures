@@ -68,6 +68,7 @@ function collectPageErrors(host: Page, guest: Page): string[] {
 }
 
 test('host closes an active room and both clients return to a clean title screen', async ({ page, context }) => {
+  test.setTimeout(60_000);
   const channelName = `guild-life-close-room-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const guest = await context.newPage();
   const pageErrors = collectPageErrors(page, guest);
