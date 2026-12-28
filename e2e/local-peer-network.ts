@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 
-function localPeerModule(channelName: string): string {
+function localPeerBody(channelName: string): string {
   return `
 const CHANNEL_NAME = ${JSON.stringify(channelName)};
 const localPeers = new Set();
@@ -243,12 +243,16 @@ globalThis.__guildE2EPeerControl = {
   },
 };
 
-export default LocalPeer;
+globalThis.__guildTestPeerCtor = LocalPeer;
 `;
 }
 
 export async function installLocalPeerNetwork(page: Page, channelName: string) {
-  const moduleBody = localPeerModule(channelName);
+  const body = localPeerBody(channelName);
+  // Register via init script so both Vite dev and production preview builds resolve LocalPeer without network interception.
+  await page.addInitScript(`(() => {\n${body}\n})();`);
+
+  const moduleBody = `${body}\nexport default LocalPeer;\n`;
   const fulfillPeerModule = async (route: Route) => {
     await route.fulfill({
       status: 200,

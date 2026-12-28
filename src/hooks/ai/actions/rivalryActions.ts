@@ -167,7 +167,7 @@ function generateHexCasting({ ctx, biggestThreat, threatIsClose }: RivalryContex
 }
 
 /** Buy hex scrolls — acquire ammunition for curses */
-function generateHexScrollPurchase({ ctx, biggestThreat, threatIsClose }: RivalryContext): AIAction[] {
+function generateHexScrollPurchase({ ctx, threatIsClose }: RivalryContext): AIAction[] {
   const { player, currentLocation, moveCost } = ctx;
   if (!getGameOption('enableHexesCurses') || player.hexScrolls.length !== 0 || !threatIsClose || player.gold < 80) return [];
 

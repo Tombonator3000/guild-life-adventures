@@ -70,7 +70,7 @@ export function ZoneEditorBoard({
   animationLayers,
   selectedAnimationLayer,
   handleAnimationLayerMouseDown,
-  setSelectedAnimationLayer,
+  setSelectedAnimationLayer: _setSelectedAnimationLayer,
   mobileZones,
   mobileCenterPanel,
   mobileLayout,

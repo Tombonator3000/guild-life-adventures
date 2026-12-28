@@ -16,8 +16,7 @@
 import type { Player, LocationId } from '@/types/game.types';
 import { calculatePathDistance } from '@/data/locations';
 import { getJob } from '@/data/jobs';
-import { DEGREES } from '@/data/education';
-import type { AIAction, DifficultySettings, GoalProgress, AIPersonality } from './types';
+import type { DifficultySettings, GoalProgress } from './types';
 import { getJobLocation, getNextDegree, getBestAvailableJob } from './strategy';
 
 // ─── Types ───────────────────────────────────────────────────────────────

@@ -30,7 +30,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { LocationId } from '@/types/game.types';
 import { BOARD_3D_BY_ID, BOARD_3D_LOCATIONS } from '@/data/board3d';
-import { BOARD_PATH, getPath } from '@/data/locations';
+import { getPath } from '@/data/locations';
 import './board3d.css';
 
 interface Board3DProps {
@@ -197,6 +197,7 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    const stageEl = stage;
 
     const scene = new Scene();
     scene.background = new Color('#132326');
@@ -253,8 +254,8 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
     const raycaster = new Raycaster();
 
     function resize() {
-      const width = stage.clientWidth || window.innerWidth;
-      const height = stage.clientHeight || window.innerHeight;
+      const width = stageEl.clientWidth || window.innerWidth;
+      const height = stageEl.clientHeight || window.innerHeight;
       const aspect = width / Math.max(1, height);
       const portraitScale = aspect < 0.82 ? 1.55 : 1;
       camera.position.set(20 * portraitScale, 22 * portraitScale, 21 * portraitScale);
@@ -272,7 +273,7 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(interactive, true);
       for (const hit of hits) {
-        let object = hit.object;
+        let object: Object3D | null = hit.object;
         while (object && !object.userData.locationId) object = object.parent;
         if (object?.userData.locationId) return object.userData.locationId as LocationId;
       }

@@ -5,7 +5,7 @@
  */
 
 import type { Player, LocationId, DegreeId } from '@/types/game.types';
-import { getAvailableJobs, getJob, ALL_JOBS, canWorkJob, type Job } from '@/data/jobs';
+import { getAvailableJobs, getJob, ALL_JOBS, type Job } from '@/data/jobs';
 import { getAvailableDegrees, type Degree } from '@/data/education';
 import { DUNGEON_FLOORS, checkFloorRequirements, getFloorTimeCost, calculateEducationBonuses, MAX_FLOOR_ATTEMPTS_PER_TURN } from '@/data/dungeon';
 import { calculateCombatStats } from '@/data/items';
@@ -676,7 +676,7 @@ export function calculateDegreeROI(degreeId: DegreeId | string, player: Player):
  * Rank all available degrees by ROI for this player.
  * Hard AI picks the top ROI degree; medium AI picks from top 2.
  */
-export function getRankedDegreesROI(player: Player, settings: DifficultySettings): DegreeROI[] {
+export function getRankedDegreesROI(player: Player, _settings: DifficultySettings): DegreeROI[] {
   const available = getAvailableDegrees(player.completedDegrees);
   if (available.length === 0) return [];
 
@@ -709,7 +709,6 @@ export function getDegreeUnlockChain(targetJobId: string, player: Player): impor
   const targetJob = ALL_JOBS.find(j => j.id === targetJobId);
   if (!targetJob || targetJob.requiredDegrees.length === 0) return [];
 
-  const chain: import('@/data/education').Degree[] = [];
   const needed = new Set<string>();
 
   // BFS to collect all required degrees (including transitive prerequisites)

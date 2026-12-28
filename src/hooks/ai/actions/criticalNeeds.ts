@@ -17,7 +17,7 @@ import type { ActionContext } from './actionContext';
 
 function generateFoodActions(ctx: ActionContext): AIAction[] {
   const actions: AIAction[] = [];
-  const { player, urgency, currentLocation, moveCost, priceModifier } = ctx;
+  const { player, urgency, currentLocation, moveCost } = ctx;
   const pm = ctx.priceModifier;
 
   // HARD AI: Proactive food — buy when already at a food location and not fully stocked

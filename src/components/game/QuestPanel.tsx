@@ -3,7 +3,7 @@
 // difficulty scaling indicators (B3), cooldown display (B4), reputation (B5),
 // non-linear quest chains (B1-NL)
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { AlertTriangle, Check, X, Trophy, GitBranch, MapPin, Circle } from 'lucide-react';
 import { playSFX } from '@/audio/sfxManager';
 import type { Quest } from '@/data/quests';
@@ -13,7 +13,6 @@ import {
   canTakeQuest,
   QUEST_CHAINS,
   canTakeChainStep,
-  getWeeklyBounties,
   getBounty,
   getScaledQuestGold,
   getScaledQuestHappiness,
@@ -28,7 +27,6 @@ import {
   NON_LINEAR_QUEST_CHAINS,
   getCurrentNonLinearStep,
   canTakeNonLinearChainStep,
-  calculateChoiceRewards,
 } from '@/data/questChains';
 import type { Player } from '@/types/game.types';
 import {
@@ -116,7 +114,7 @@ function CooldownWarning({ weeksLeft }: { weeksLeft: number }) {
 }
 
 /** Resolve active quest details (could be regular, chain, bounty, or non-linear chain) */
-function resolveActiveQuest(player: Player, week: number): {
+function resolveActiveQuest(player: Player, _week: number): {
   type: 'quest' | 'chain' | 'bounty' | 'nlchain';
   name: string;
   rank: string;
@@ -199,7 +197,7 @@ function resolveActiveQuest(player: Player, week: number): {
   };
 }
 
-export function QuestPanel({ quests, player, week, onTakeQuest, onCompleteQuest, onAbandonQuest, onTakeChainQuest, onTakeBounty, onTakeNonLinearChain, onMakeNLChainChoice }: QuestPanelProps) {
+export function QuestPanel({ quests, player, week, onTakeQuest, onCompleteQuest, onAbandonQuest, onTakeChainQuest, onTakeBounty: _onTakeBounty, onTakeNonLinearChain, onMakeNLChainChoice }: QuestPanelProps) {
   const activeQuestData = resolveActiveQuest(player, week);
 
   // Pick stable random quest descriptions per quest set (avoids re-randomizing on every re-render)

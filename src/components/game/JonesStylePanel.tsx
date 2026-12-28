@@ -6,7 +6,7 @@
 import type React from 'react';
 import { ItemIcon } from './ItemIcon';
 import { ActionPreview, type ActionPreviewData } from './ActionPreview';
-import { useItemPreview, type PreviewData } from './ItemPreview';
+import { useItemPreview, type PreviewData } from './itemPreviewUtils';
 
 interface JonesMenuItemProps {
   label: string;

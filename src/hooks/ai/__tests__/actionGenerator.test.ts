@@ -5,7 +5,6 @@ import {
   getAIPersonality,
   DIFFICULTY_SETTINGS,
   type AIPersonality,
-  type DifficultySettings,
 } from '../types';
 import type { AIAction } from '../types';
 

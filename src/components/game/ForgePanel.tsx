@@ -1,10 +1,8 @@
 import type { Player } from '@/types/game.types';
-import { Hammer, Wrench, Recycle } from 'lucide-react';
+import { Hammer } from 'lucide-react';
 import { useTranslation } from '@/i18n';
 import {
   ARMORY_ITEMS,
-  getItem,
-  getItemPrice,
   getTemperCost,
   getSalvageValue,
   getEquipmentRepairCost,
@@ -14,7 +12,6 @@ import {
   MAX_DURABILITY,
   getDurabilityCondition,
   getAppliance,
-  APPLIANCES,
   calculateRepairCost,
   calculateCombatStats,
 } from '@/data/items';
@@ -403,7 +400,6 @@ function SalvageSection({
         </div>
       ) : (
         ownedEquipment.map(item => {
-          const slot = item.equipSlot!;
           const salvageValue = getSalvageValue(item, priceModifier);
           const isEquipped = player.equippedWeapon === item.id || player.equippedArmor === item.id || player.equippedShield === item.id;
           const canAfford = player.timeRemaining >= SALVAGE_TIME;

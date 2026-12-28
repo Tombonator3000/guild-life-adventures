@@ -199,7 +199,7 @@ export function CharacterPortrait({
 }
 
 /** Pulsing purple curse aura overlay */
-function CurseOverlay({ size, height, shape }: { size: number; height: number; shape: 'circle' | 'rect' }) {
+function CurseOverlay({ shape }: { size: number; height: number; shape: 'circle' | 'rect' }) {
   return (
     <div
       className={`absolute inset-0 pointer-events-none animate-curse-pulse ${

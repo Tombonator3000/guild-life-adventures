@@ -1,7 +1,7 @@
 // Guild Life - Shadowfingers Robbery System
 // Shadowfingers is a criminal who robs players on the street or at their apartments
 
-import type { Player, LocationId, DurableItems } from '@/types/game.types';
+import type { Player, LocationId } from '@/types/game.types';
 import { getItem, canBeStolen } from './items';
 
 // Street Robbery Constants

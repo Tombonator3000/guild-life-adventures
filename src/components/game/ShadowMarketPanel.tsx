@@ -5,7 +5,7 @@
 import { useGameStore } from '@/store/gameStore';
 import { getMarketAppliances, SHADOW_MARKET_ITEMS, ACADEMY_ITEMS, getItemPrice } from '@/data/items';
 import { PLAYER_RULE_TEXT, PLAYER_RULE_VALUES } from '@/data/playerFacingRules';
-import { itemToPreview, applianceToPreview } from './ItemPreview';
+import { itemToPreview, applianceToPreview } from './itemPreviewUtils';
 import { AlertTriangle, BookOpen } from 'lucide-react';
 import type { Player } from '@/types/game.types';
 import { toast } from 'sonner';

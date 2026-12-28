@@ -171,7 +171,8 @@ export default {
     connection.send(JSON.stringify(listingMessage));
   },
 
-  async onMessage(message: string, connection: Party.Connection, room: Party.Room) {
+  async onMessage(message: string | ArrayBuffer | ArrayBufferView, connection: Party.Connection, room: Party.Room) {
+    if (typeof message !== "string") return;
     let data: IncomingMessage;
     try {
       data = JSON.parse(message) as IncomingMessage;

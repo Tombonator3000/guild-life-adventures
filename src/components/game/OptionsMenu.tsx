@@ -22,7 +22,7 @@ import { useSFXSettings } from '@/hooks/useSFX';
 import { useAmbientSettings } from '@/hooks/useAmbient';
 import { useNarrationSettings } from '@/hooks/useNarration';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
-import { getBuildVersion } from '@/components/game/UpdateBanner';
+import { getBuildVersion } from '@/lib/buildVersion';
 import { useTranslation, LANGUAGE_OPTIONS } from '@/i18n';
 import type { Language } from '@/i18n';
 import type { GameOptions, BorderStyle, TextSize } from '@/data/gameOptions';

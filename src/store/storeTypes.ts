@@ -3,12 +3,10 @@
 
 import type {
   GameState,
-  Player,
   LocationId,
   HousingTier,
   EducationPath,
   DegreeId,
-  GuildRank,
   ApplianceSource,
   AIDifficulty,
   AIConfig,

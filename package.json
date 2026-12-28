@@ -10,12 +10,12 @@
     "build:github": "DEPLOY_TARGET=github vite build",
     "build:dev": "vite build --mode development",
     "check:types": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "validate": "bun run check:types && bun run test && bun run build && bun run lint",
+    "validate": "bun run check:types && bun run lint && bun run test && bun run build",
     "test:balance": "vitest run --config vitest.balance.config.ts"
   },
   "dependencies": {

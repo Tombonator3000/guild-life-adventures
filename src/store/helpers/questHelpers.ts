@@ -28,13 +28,11 @@ import { calculateStockValue } from '@/data/stocks';
 import { checkAchievements, updateAchievementStats } from '@/data/achievements';
 import { deleteSave } from '@/data/saveLoad';
 import {
-  NON_LINEAR_QUEST_CHAINS,
   getNonLinearChain,
   getCurrentNonLinearStep,
   canTakeNonLinearChainStep,
   calculateChoiceRewards,
 } from '@/data/questChains';
-import type { QuestChainChoice } from '@/data/questChains';
 import type { SetFn, GetFn } from '../storeTypes';
 
 // Resurrection cost: base 100g + 10% of wealth above 500g, capped at 2000g

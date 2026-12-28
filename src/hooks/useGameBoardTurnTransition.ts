@@ -24,19 +24,22 @@ export function useGameBoardTurnTransition({
   const activeHumanPlayers = players.filter(player => !player.isAI && !player.isGameOver);
   const isMultiHuman = !isOnline && activeHumanPlayers.length >= 2;
 
+  const currentPlayerId = currentPlayer?.id;
+  const currentPlayerIsAI = currentPlayer?.isAI;
+
   useEffect(() => {
-    if (!currentPlayer || !isMultiHuman || currentPlayer.isAI) return;
+    if (!currentPlayerId || !isMultiHuman || currentPlayerIsAI) return;
 
     if (
       lastHumanPlayerId.current
-      && lastHumanPlayerId.current !== currentPlayer.id
+      && lastHumanPlayerId.current !== currentPlayerId
       && phase === 'playing'
     ) {
       setShowTurnTransition(true);
     }
 
-    lastHumanPlayerId.current = currentPlayer.id;
-  }, [currentPlayer?.id, currentPlayer?.isAI, isMultiHuman, phase]);
+    lastHumanPlayerId.current = currentPlayerId;
+  }, [currentPlayerId, currentPlayerIsAI, isMultiHuman, phase]);
 
   return {
     showTurnTransition,

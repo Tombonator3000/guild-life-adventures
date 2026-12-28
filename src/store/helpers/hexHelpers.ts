@@ -6,11 +6,9 @@ import type { SetFn, GetFn } from '../storeTypes';
 import { getGameOption } from '@/data/gameOptions';
 import {
   getHexById,
-  getHexPrice,
   isLocationHexed,
   rollGraveyardRitual,
   rollCurseReflection,
-  DEFENSE_ITEMS,
   type ActiveLocationHex,
   type ActiveCurse,
   type HexDefinition,
@@ -445,15 +443,16 @@ function applySabotageHex(
   set: SetFn, get: GetFn,
   playerId: string, targetId: string, hex: HexDefinition
 ): { success: boolean; message: string } {
-  if (!hex.effect) {
+  const effect = hex.effect;
+  if (!effect) {
     return { success: false, message: 'Invalid sabotage hex — no effect defined.' };
   }
   const state = get();
   const target = state.players.find(p => p.id === targetId)!;
-  const handler = SABOTAGE_EFFECTS[hex.effect.type];
+  const handler = SABOTAGE_EFFECTS[effect.type];
 
   let brokenApplianceId: string | null = null;
-  if (hex.effect.type === 'break-appliance') {
+  if (effect.type === 'break-appliance') {
     const working = Object.entries(target.appliances).filter(([_, a]) => !a.isBroken);
     if (working.length > 0) {
       brokenApplianceId = working[Math.floor(Math.random() * working.length)][0];
@@ -467,7 +466,7 @@ function applySabotageHex(
       return p;
     }),
     // Show curse-appliance-breakage notification for non-AI targets
-    ...(hex.effect.type === 'break-appliance' && brokenApplianceId && !target.isAI
+    ...(effect.type === 'break-appliance' && brokenApplianceId && !target.isAI
       ? {
           applianceBreakageEvent: {
             playerId: targetId,

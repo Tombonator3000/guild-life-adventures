@@ -13,7 +13,7 @@ import {
   calculateEducationValue,
   calculateTotalWealth,
 } from '@/lib/calculateGoalProgress';
-import { TUTORIAL_STEPS } from '@/components/game/TutorialOverlay';
+import { TUTORIAL_STEPS } from '@/components/game/tutorialSteps';
 
 const source = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 

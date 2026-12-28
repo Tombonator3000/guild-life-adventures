@@ -9,9 +9,10 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
  * Includes reload loop protection using the same sessionStorage counter as hardRefresh().
  * Without this, persistent chunk failures could cause infinite reloads.
  */
-export function lazyWithRetry<T extends { default: ComponentType<unknown> }>(
-  factory: () => Promise<T>,
-): LazyExoticComponent<T['default']> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function lazyWithRetry<T extends ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+): LazyExoticComponent<T> {
   return lazy(() =>
     factory().catch(() => {
       // First retry — chunk may have failed due to transient network error
@@ -61,7 +62,7 @@ export function lazyWithRetry<T extends { default: ComponentType<unknown> }>(
           window.location.reload();
         }
         // Return a never-resolving promise to prevent React error while reloading
-        return new Promise<T>(() => {});
+        return new Promise<{ default: T }>(() => {});
       });
     })
   );

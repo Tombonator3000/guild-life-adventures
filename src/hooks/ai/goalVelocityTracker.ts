@@ -68,7 +68,7 @@ function getOrCreateEntry(playerId: string, goal: GoalName): GoalVelocityEntry {
 export function recordAIGoalProgress(
   playerId: string,
   progress: GoalProgress,
-  week: number,
+  _week: number,
 ): void {
   for (const goal of GOAL_NAMES) {
     const currentProgress = progress[goal].progress;

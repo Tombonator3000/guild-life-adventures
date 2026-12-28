@@ -1,5 +1,5 @@
 import type { EquipmentSlot } from '@/types/game.types';
-import { calculateRepairCost, MAX_DURABILITY, getEquipmentRepairCost, getItem } from '@/data/items';
+import { calculateRepairCost, MAX_DURABILITY } from '@/data/items';
 import type { EquipmentDurabilityLoss } from '@/data/combatResolver';
 import { DUNGEON_FLOORS } from '@/data/dungeon';
 import { updateAchievementStats, checkAchievements } from '@/data/achievements';

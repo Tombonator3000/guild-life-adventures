@@ -1,4 +1,4 @@
-import { Crown, Star, Trophy } from 'lucide-react';
+import { Crown, Star } from 'lucide-react';
 import type { PlayerPostGameResult } from '@/lib/postGameResults';
 
 interface PerformanceStandingsProps {

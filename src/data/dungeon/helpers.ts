@@ -54,7 +54,7 @@ function checkDegreeRequirements(requiredDegrees: DegreeId[] | undefined, comple
 
 /** Check equipment stat requirement (weapon or armor) */
 function checkEquipmentRequirement(
-  requiredId: string | undefined,
+  requiredId: string | null | undefined,
   equipped: string | null,
   stat: number,
   minStat: number,

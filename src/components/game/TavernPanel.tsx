@@ -1,7 +1,7 @@
 import type { Player } from '@/types/game.types';
 import { JonesMenuItem } from './JonesStylePanel';
 import { TAVERN_ITEMS, getItemPrice } from '@/data/items';
-import { itemToPreview } from './ItemPreview';
+import { itemToPreview } from './itemPreviewUtils';
 import { toast } from 'sonner';
 import { useTranslation } from '@/i18n';
 import { useGameStore } from '@/store/gameStore';

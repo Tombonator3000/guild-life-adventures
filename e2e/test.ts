@@ -4,12 +4,15 @@ export const test = base.extend<{ browserDiagnostics: void }>({
   browserDiagnostics: [
     async ({ page }, use, testInfo) => {
       const diagnostics: string[] = [];
+      const pageErrors: string[] = [];
 
       page.on('console', message => {
         diagnostics.push(`[console:${message.type()}] ${message.text()}`);
       });
       page.on('pageerror', error => {
-        diagnostics.push(`[pageerror] ${error.stack ?? error.message}`);
+        const detail = error.stack ?? error.message;
+        pageErrors.push(detail);
+        diagnostics.push(`[pageerror] ${detail}`);
       });
       page.on('requestfailed', request => {
         diagnostics.push(
@@ -23,6 +26,8 @@ export const test = base.extend<{ browserDiagnostics: void }>({
         body: diagnostics.join('\n') || '(no console, page, or request failures)',
         contentType: 'text/plain',
       });
+
+      expect(pageErrors, 'Unexpected uncaught page errors').toEqual([]);
     },
     { auto: true },
   ],

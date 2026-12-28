@@ -4,12 +4,12 @@ import { EnvironmentControl } from '@/components/game/environment/EnvironmentCon
 // OptionsTab - Save/Load, audio controls, AI speed, border style, keyboard shortcuts
 // Uses AudioVolumeControl for deduplicated music/ambient/SFX sliders
 
-import { Save, Play, FastForward, SkipForward, Music, Sparkles, Bell, Frame, Eye, EyeOff, Keyboard } from 'lucide-react';
+import { Save, Play, FastForward, SkipForward, Music, Sparkles, Bell, Eye, EyeOff, Keyboard } from 'lucide-react';
 import { useAudioSettings } from '@/hooks/useMusic';
 import { useSFXSettings } from '@/hooks/useSFX';
 import { useAmbientSettings } from '@/hooks/useAmbient';
 import { useGameOptions } from '@/hooks/useGameOptions';
-import { getBuildVersion } from '../UpdateBanner';
+import { getBuildVersion } from '@/lib/buildVersion';
 import { OptionSection, ShortcutRow } from './OptionSection';
 import { AudioVolumeControl } from './AudioVolumeControl';
 import type { BorderStyle } from '@/data/gameOptions';

@@ -13,7 +13,7 @@
  */
 
 import type { Player } from '@/types/game.types';
-import type { DifficultySettings, GoalProgress } from './types';
+import type { DifficultySettings } from './types';
 import { calculateGoalProgress } from './strategy';
 
 // ─── Types ───────────────────────────────────────────────────────────────
