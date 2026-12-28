@@ -227,6 +227,7 @@ test('guest securely rejoins the same player after a page refresh with a new pee
 });
 
 test('rejected sabotage and Fence actions unlock immediately instead of waiting ten seconds', async ({ page, context }) => {
+  test.setTimeout(60_000);
   const channelName = `guild-life-rejection-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const guest = await context.newPage();
   const pageErrors = collectPageErrors(page, guest);

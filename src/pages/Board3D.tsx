@@ -266,7 +266,7 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
       renderer.setSize(width, height, false);
     }
 
-    function pointerLocation(event: PointerEvent) {
+    function pointerLocation(event: MouseEvent) {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -284,7 +284,7 @@ export function Board3D({ modelUrl = MODEL_URL }: Board3DProps) {
       const locationId = pointerLocation(event);
       renderer.domElement.style.cursor = locationId ? 'pointer' : 'grab';
     };
-    const handleClick = (event: PointerEvent) => {
+    const handleClick = (event: MouseEvent) => {
       const locationId = pointerLocation(event);
       if (!locationId || busyRef.current) return;
       setSelectedLocation(locationId);

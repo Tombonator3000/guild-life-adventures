@@ -63,7 +63,7 @@ jobs:
           exit "$status"
 
       - name: Upload lint output
-        if: always()
+        if: always() && steps.lint.outcome != 'skipped'
         uses: actions/upload-artifact@v7
         with:
           name: lint-output
@@ -81,7 +81,7 @@ jobs:
           exit "$status"
 
       - name: Upload unit test output
-        if: always()
+        if: always() && steps.unit_tests.outcome != 'skipped'
         uses: actions/upload-artifact@v7
         with:
           name: vitest-output
