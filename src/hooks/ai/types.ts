@@ -137,6 +137,7 @@ export type AIPersonalityId = 'grimwald' | 'seraphina' | 'thornwick' | 'morgath'
 export interface AIPersonality {
   id: AIPersonalityId;
   name: string;
+  archetype: string;
   description: string;
   // Priority weight multipliers (1.0 = normal, >1 = favored, <1 = deprioritized)
   weights: {
@@ -171,6 +172,7 @@ export const AI_PERSONALITIES: Record<AIPersonalityId, AIPersonality> = {
   grimwald: {
     id: 'grimwald',
     name: 'Grimwald',
+    archetype: 'Balanced',
     description: 'Balanced generalist — adapts to whatever the game demands',
     weights: {
       education: 1.0,
@@ -189,6 +191,7 @@ export const AI_PERSONALITIES: Record<AIPersonalityId, AIPersonality> = {
   seraphina: {
     id: 'seraphina',
     name: 'Seraphina',
+    archetype: 'The Scholar',
     description: 'The Scholar — invests heavily in education and plays it safe',
     weights: {
       education: 1.5,    // +50% education priority
@@ -207,6 +210,7 @@ export const AI_PERSONALITIES: Record<AIPersonalityId, AIPersonality> = {
   thornwick: {
     id: 'thornwick',
     name: 'Thornwick',
+    archetype: 'The Merchant',
     description: 'The Merchant — maximizes gold via education→high-wage pipeline, banks aggressively',
     weights: {
       education: 1.1,    // Needs degrees to unlock high-paying jobs (was 0.8 — too low, caused low wages)
@@ -225,6 +229,7 @@ export const AI_PERSONALITIES: Record<AIPersonalityId, AIPersonality> = {
   morgath: {
     id: 'morgath',
     name: 'Morgath',
+    archetype: 'The Warrior',
     description: 'The Warrior — seeks combat, equipment, and adventure',
     weights: {
       education: 0.9,    // Must earn at least Combat Training degree — hasCaveAccess = completedDegrees.length > 0, so 0.7 caused 0 dungeon floors (was 0.7 — fatal for dungeon AI)

@@ -34,6 +34,7 @@ import { getAIActionIdentity } from './failedActionCache';
 import { generateTacticalActions, isTacticallyFeasible, getSurvivalPriority, applyGoalRelevance, getEssentialReserve } from './tacticalPlanning';
 import { getVelocityAdjustments } from './goalVelocityTracker';
 import { getCommitmentBonus, isCommitmentValid } from './commitmentPlan';
+import { identifyNeededVisits, planTurnRoute, getPlannedRouteBonus } from './turnPlanner';
 
 /**
  * Maps each AI action type to its personality weight category.
@@ -48,6 +49,7 @@ const PERSONALITY_WEIGHT_CATEGORY: Partial<Record<string, keyof AIPersonality['w
   'deposit-bank': 'wealth',
   'withdraw-bank': 'wealth',
   'apply-job': 'wealth',
+  'request-raise': 'wealth',
   // Combat/dungeon/quest (M22 FIX: includes quest/bounty actions)
   'explore-dungeon': 'combat',
   'buy-equipment': 'combat',
@@ -61,9 +63,18 @@ const PERSONALITY_WEIGHT_CATEGORY: Partial<Record<string, keyof AIPersonality['w
   'rest': 'social',
   'buy-appliance': 'social',
   'buy-ticket': 'social',
-  // Caution/health
+  // Caution/health/defense
   'heal': 'caution',
   'cure-sickness': 'caution',
+  'buy-amulet': 'caution',
+  'buy-protection': 'caution',
+  'dispel-hex': 'caution',
+  // Rivalry/sabotage
+  'cast-curse': 'rivalry',
+  'cast-location-hex': 'rivalry',
+  'buy-hex-scroll': 'rivalry',
+  'buy-tip-off': 'rivalry',
+  'sabotage-player': 'rivalry',
   // Gambling/risk
   'buy-lottery-ticket': 'gambling',
   'buy-stock': 'gambling',
@@ -89,11 +100,26 @@ function applyPersonalityWeights(actions: AIAction[], personality: AIPersonality
  * Behind = more aggressive/gambling. Ahead = more cautious/conservative.
  * Only modifies a COPY of weights for this turn — doesn't mutate the personality definition.
  */
-function getDynamicPersonality(personality: AIPersonality, player: Player, rivals: Player[]): AIPersonality {
+function computeNetWealth(player: Player, stockPrices?: Record<string, number>): number {
+  let stockValue = 0;
+  if (stockPrices && player.stocks) {
+    for (const [stockId, shares] of Object.entries(player.stocks)) {
+      stockValue += shares * (stockPrices[stockId] ?? 0);
+    }
+  }
+  return player.gold + player.savings + player.investments + stockValue - player.loanAmount;
+}
+
+function getDynamicPersonality(
+  personality: AIPersonality,
+  player: Player,
+  rivals: Player[],
+  stockPrices?: Record<string, number>,
+): AIPersonality {
   if (rivals.length === 0) return personality;
 
-  const myWealth = player.gold + player.savings + player.investments;
-  const avgRivalWealth = rivals.reduce((sum, r) => sum + r.gold + r.savings + r.investments, 0) / rivals.length;
+  const myWealth = Math.max(0, computeNetWealth(player, stockPrices));
+  const avgRivalWealth = rivals.reduce((sum, r) => sum + Math.max(0, computeNetWealth(r, stockPrices)), 0) / rivals.length;
 
   if (avgRivalWealth <= 0) return personality;
 
@@ -325,11 +351,21 @@ export function generateActions(
   const progress = calculateGoalProgress(player, goals, stockPrices);
   const state = useGameStore.getState();
   const rivals = state.players.filter(p => p.id !== player.id && !p.isGameOver);
-  const personality = getDynamicPersonality(getAIPersonality(player.id), player, rivals);
+  const personality = getDynamicPersonality(getAIPersonality(player.id), player, rivals, stockPrices);
   const weatherExtra = state.weather?.movementCostExtra ?? 0;
   const travelCost = (from: LocationId, to: LocationId) =>
     calculateCanonicalTravelCost(calculatePathDistance(from, to), weatherExtra);
   const plan = commitmentPlan && isCommitmentValid(commitmentPlan, player, progress, week) ? commitmentPlan : null;
+  // Hard AI plans an efficient ring-route across the turn so it chains nearby stops
+  // instead of ping-ponging across Guildholm.
+  const turnRoutePlan = settings.planningDepth >= 3
+    ? planTurnRoute(
+        player.currentLocation,
+        identifyNeededVisits(player, settings, progress, goals, weatherExtra, priceModifier, rivals, personality),
+        player.timeRemaining,
+        weatherExtra,
+      )
+    : null;
   const generators = [generateCriticalActions, generateGoalActions, generateStrategicActions,
     generateEconomicActions, generateQuestDungeonActions, generateRivalryActions];
 
@@ -337,7 +373,7 @@ export function generateActions(
     player: at, goals, settings, personality, week, priceModifier,
     currentLocation: at.currentLocation,
     moveCost: to => travelCost(at.currentLocation, to),
-    progress, urgency: calculateResourceUrgency(at), weakestGoal: getWeakestGoal(progress), rivals,
+    progress, urgency: calculateResourceUrgency(at), weakestGoal: getWeakestGoal(progress, personality.preferredGoal), rivals,
     weatherMoveCostMult: 1 + Math.max(0, weatherExtra), activeFestival: state.activeFestival ?? null,
     turnTimeRatio: at.timeRemaining / HOURS_PER_TURN,
   });
@@ -377,6 +413,16 @@ export function generateActions(
     applyCounterStrategy(actions, rivals, settings.planningDepth);
     applyCommitmentBonus(actions, plan);
     applyTimeBudgetAwareness(actions, ctx.turnTimeRatio, settings.planningDepth);
+    if (turnRoutePlan) {
+      const routeBonus = getPlannedRouteBonus(turnRoutePlan, location);
+      if (routeBonus > 0) {
+        for (const action of actions) {
+          if (action.type !== 'move' && action.type !== 'end-turn') {
+            action.priority += routeBonus;
+          }
+        }
+      }
+    }
     if (location === player.currentLocation && settings.planningDepth >= 3) applyLocationBatchingBonus(actions, location);
     for (const action of actions) candidates.push({ action, ctx, travel });
   }
