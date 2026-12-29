@@ -76,7 +76,10 @@ export function calculateGoalProgress(
  *
  * If no goal is near completion, focus on the weakest goal (lowest progress).
  */
-export function getWeakestGoal(progress: GoalProgress): 'wealth' | 'happiness' | 'education' | 'career' | 'adventure' {
+export function getWeakestGoal(
+  progress: GoalProgress,
+  preferredGoal?: 'wealth' | 'happiness' | 'education' | 'career' | 'adventure',
+): 'wealth' | 'happiness' | 'education' | 'career' | 'adventure' {
   const goals: { name: 'wealth' | 'happiness' | 'education' | 'career' | 'adventure'; progress: number }[] = [
     { name: 'wealth', progress: progress.wealth.progress },
     { name: 'happiness', progress: progress.happiness.progress },
@@ -100,18 +103,27 @@ export function getWeakestGoal(progress: GoalProgress): 'wealth' | 'happiness' |
 
   // Otherwise focus on weakest goal
   goals.sort((a, b) => a.progress - b.progress);
+  const weakest = goals[0];
+
+  // Personality tiebreaker: when the preferred goal is within 6% of the weakest goal
+  // and still incomplete, lean into this rival's signature archetype.
+  if (preferredGoal) {
+    const preferred = goals.find(g => g.name === preferredGoal);
+    if (preferred && preferred.progress < 1.0 && preferred.progress <= weakest.progress + 0.06) {
+      return preferred.name;
+    }
+  }
 
   // Education stepping stone: if career or wealth is weakest but we have very few degrees,
   // redirect to education only when education is truly underdeveloped (< 35%, was 50%)
   // Prevents AI from abandoning career/wealth pushes for marginal education gains
-  const weakest = goals[0];
   if ((weakest.name === 'career' || weakest.name === 'wealth')
       && progress.education.progress < 0.35   // was 0.5 — only redirect if truly behind
       && progress.education.progress < weakest.progress + 0.15) { // was + 0.2
     return 'education';
   }
 
-  return goals[0].name;
+  return weakest.name;
 }
 
 /**

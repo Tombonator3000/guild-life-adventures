@@ -71,15 +71,16 @@ export function recordPerformance(
   humanPlayers: Player[],
   goals: { wealth: number; happiness: number; education: number; career: number; adventure?: number },
   week: number,
+  stockPrices?: Record<string, number>,
 ): void {
   if (humanPlayers.length === 0 || week < ACTIVATION_WEEK) return;
 
-  const aiProgress = calculateGoalProgress(aiPlayer, goals);
+  const aiProgress = calculateGoalProgress(aiPlayer, goals, stockPrices);
 
   // Average human progress
   let totalHumanProgress = 0;
   for (const human of humanPlayers) {
-    const hp = calculateGoalProgress(human, goals);
+    const hp = calculateGoalProgress(human, goals, stockPrices);
     totalHumanProgress += hp.overall;
   }
   const avgHumanProgress = totalHumanProgress / humanPlayers.length;

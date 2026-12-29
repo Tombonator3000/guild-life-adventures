@@ -26,6 +26,7 @@ import { executeAIAction } from '@/hooks/ai/actionExecutor';
 import { selectAIStoreActions } from '@/hooks/ai/storeActions';
 import { observeHumanPlayers, resetObservations } from '@/hooks/ai/playerObserver';
 import { recordPerformance, calculateAdjustment, applyAdjustment, resetPerformanceHistory } from '@/hooks/ai/difficultyAdjuster';
+import { getGameOption } from '@/data/gameOptions';
 import { recordAIGoalProgress, resetVelocityData } from '@/hooks/ai/goalVelocityTracker';
 import { generateCommitmentPlan, isCommitmentValid } from '@/hooks/ai/commitmentPlan';
 import {
@@ -121,7 +122,7 @@ export function useGrimwaldAI(difficulty: AIDifficulty = 'medium') {
       const initState = useGameStore.getState();
       const humanPlayers = initState.players.filter(p => !p.isAI && !p.isGameOver);
       observeHumanPlayers(humanPlayers, initState.week);
-      recordPerformance(player, humanPlayers, goalSettings, initState.week);
+      recordPerformance(player, humanPlayers, goalSettings, initState.week, initState.stockPrices);
 
       // ── Goal velocity tracking: record progress snapshot at turn start ──
       const initProgress = calculateGoalProgress(player, goalSettings, initState.stockPrices);
@@ -130,11 +131,12 @@ export function useGrimwaldAI(difficulty: AIDifficulty = 'medium') {
       // Each opponent keeps its own multi-turn plan when the shared hook switches seats.
       refreshPlan(player);
 
-      // ── Calculate dynamic difficulty adjustment ──
-      const adjustment = calculateAdjustment(player.id);
-      settings = applyAdjustment(baseSettings, adjustment);
+      // ── Calculate dynamic difficulty adjustment (optional — respects Options toggle) ──
+      const adaptiveEnabled = getGameOption('enableAdaptiveAI');
+      const adjustment = adaptiveEnabled ? calculateAdjustment(player.id) : null;
+      settings = adjustment ? applyAdjustment(baseSettings, adjustment) : baseSettings;
 
-      if (adjustment.active) {
+      if (adjustment?.active) {
         console.log(`[Grimwald AI] ${player.name} difficulty adjusted: gap=${adjustment.performanceGap.toFixed(2)}, ` +
           `mistakes=${settings.mistakeChance.toFixed(3)}, aggression=${settings.aggressiveness.toFixed(2)}`);
       }

@@ -16,7 +16,7 @@
 import type { Player, LocationId } from '@/types/game.types';
 import { calculatePathDistance } from '@/data/locations';
 import { getJob } from '@/data/jobs';
-import type { DifficultySettings, GoalProgress } from './types';
+import type { DifficultySettings, GoalProgress, AIPersonality } from './types';
 import { getJobLocation, getNextDegree, getBestAvailableJob } from './strategy';
 
 // ─── Types ───────────────────────────────────────────────────────────────
@@ -46,7 +46,8 @@ export function getWorkValuePerHour(player: Player): number {
   if (!player.currentJob) return 0;
   const job = getJob(player.currentJob);
   if (!job) return 0;
-  return player.currentWage / job.hoursPerShift;
+  // player.currentWage is already an hourly rate (gold per hour worked)
+  return player.currentWage;
 }
 
 /**
@@ -111,13 +112,18 @@ export function identifyNeededVisits(
   player: Player,
   settings: DifficultySettings,
   progress: GoalProgress,
-  goals: { wealth: number; happiness: number; education: number; career: number },
+  goals: { wealth: number; happiness: number; education: number; career: number; adventure?: number },
   weatherMoveExtra: number,
   priceModifier: number,
   rivals: Player[],
+  personality?: AIPersonality,
 ): { location: LocationId; value: number; hours: number; reason: string }[] {
   const visits: { location: LocationId; value: number; hours: number; reason: string }[] = [];
   const pm = priceModifier;
+  const wWealth = personality?.weights.wealth ?? 1;
+  const wEducation = personality?.weights.education ?? 1;
+  const wCombat = personality?.weights.combat ?? 1;
+  void weatherMoveExtra;
 
   // WORK — if we have a job
   if (player.currentJob) {
@@ -125,12 +131,14 @@ export function identifyNeededVisits(
     if (job) {
       const jobLoc = getJobLocation(job);
       // Multiple shifts possible
-      const shiftsAvailable = Math.floor(player.timeRemaining / (job.hoursPerShift + 2));
+      const shiftsAvailable = Math.floor(player.timeRemaining / Math.max(1, job.hoursPerShift));
       const maxShifts = Math.min(shiftsAvailable, 4); // Reasonable cap
       for (let i = 0; i < maxShifts; i++) {
+        const shiftEarnings = player.currentWage * job.hoursPerShift;
+        const diminishingFactor = Math.max(0.55, 1 - i * 0.15);
         visits.push({
           location: jobLoc,
-          value: player.currentWage * (1 + i * 0.1), // Diminishing priority for later shifts
+          value: Math.round(shiftEarnings * diminishingFactor * wWealth),
           hours: job.hoursPerShift,
           reason: `Work shift ${i + 1}`,
         });
@@ -139,12 +147,13 @@ export function identifyNeededVisits(
   }
 
   // FOOD — if needed
-  if (player.foodLevel < 50) {
-    const cheapFoodCost = Math.round(12 * pm);
+  const foodThreshold = Math.round(50 * (personality?.foodCaution ?? 1));
+  if (player.foodLevel < foodThreshold) {
+    const cheapFoodCost = Math.round(8 * pm);
     if (player.gold >= cheapFoodCost) {
       visits.push({
-        location: 'rusty-tankard',
-        value: 80, // Very high value — starvation penalty is -20 hours
+        location: 'general-store',
+        value: player.foodLevel < 25 ? 110 : 75, // Starvation penalty is -20 hours
         hours: 1,
         reason: 'Buy food',
       });
@@ -159,7 +168,7 @@ export function identifyNeededVisits(
       if (sessionsLeft > 0) {
         visits.push({
           location: 'academy',
-          value: 40 + (progress.education.progress < 0.5 ? 20 : 0),
+          value: Math.round((45 + (progress.education.progress < 0.5 ? 20 : 0)) * wEducation),
           hours: nextDegree.hoursPerSession,
           reason: `Study ${nextDegree.name}`,
         });
@@ -167,11 +176,24 @@ export function identifyNeededVisits(
         // Can graduate! Very high value (free)
         visits.push({
           location: 'academy',
-          value: 100,
+          value: Math.round(110 * wEducation),
           hours: 1,
           reason: `Graduate ${nextDegree.name}`,
         });
       }
+    }
+  }
+
+  // ADVENTURE / DUNGEON — when adventure goal is active or combat-focused personality
+  if (((goals.adventure ?? 0) > 0 && progress.adventure.progress < 1.0) || wCombat >= 1.3) {
+    const minHealth = Math.round(65 * (personality?.dungeonRiskTolerance ?? 1));
+    if (player.completedDegrees.length > 0 && player.health >= minHealth && player.timeRemaining >= 10) {
+      visits.push({
+        location: 'cave',
+        value: Math.round(55 * wCombat),
+        hours: 8,
+        reason: 'Explore dungeon',
+      });
     }
   }
 
@@ -182,7 +204,7 @@ export function identifyNeededVisits(
     if (bestJob && currentJob && bestJob.baseWage > currentJob.baseWage * 1.15) {
       visits.push({
         location: 'guild-hall',
-        value: (bestJob.baseWage - currentJob.baseWage) * 10, // Value = wage difference
+        value: Math.round((bestJob.baseWage - currentJob.baseWage) * 10 * wWealth),
         hours: 1,
         reason: `Upgrade to ${bestJob.name}`,
       });
@@ -198,20 +220,21 @@ export function identifyNeededVisits(
   }
 
   // BANKING — deposit if lots of gold (robbery protection + wealth goal)
-  if (player.gold > 200 && player.housing === 'slums') {
+  const bankThreshold = Math.round(200 + (personality?.goldBuffer ?? 0.3) * 100);
+  if (player.gold > bankThreshold && player.housing === 'slums') {
     visits.push({
       location: 'bank',
-      value: 25,
+      value: Math.round(28 * wWealth),
       hours: 1,
       reason: 'Deposit gold',
     });
   }
 
-  // CLOTHING — if needed for job
+  // CLOTHING — purchased at the Armory (not General Store)
   if (player.clothingCondition < 40 && player.gold >= Math.round(25 * pm)) {
     visits.push({
-      location: 'general-store',
-      value: player.clothingCondition <= 0 ? 90 : 50,
+      location: 'armory',
+      value: player.clothingCondition <= 0 ? 95 : 50,
       hours: 1,
       reason: 'Buy clothing',
     });
@@ -221,7 +244,7 @@ export function identifyNeededVisits(
   if (player.weeksSinceRent >= 2 && player.housing !== 'homeless') {
     visits.push({
       location: 'landlord',
-      value: 70,
+      value: 75,
       hours: 1,
       reason: 'Pay rent',
     });
@@ -314,4 +337,16 @@ export function planTurnRoute(
     expectedValue: totalExpectedValue,
     idleHours: totalTime - totalPlannedHours,
   };
+}
+
+/**
+ * Bounded route-alignment bonus for Hard AI.
+ * Encourages chaining the planned low-travel loop through the ring without
+ * overriding survival, victory, or commitment-plan priorities.
+ */
+export function getPlannedRouteBonus(plan: TurnPlan | null, location: LocationId): number {
+  if (!plan || plan.visits.length === 0) return 0;
+  if (plan.visits[0].location === location) return 12;
+  if (plan.visits[1]?.location === location) return 5;
+  return 0;
 }

@@ -17,6 +17,7 @@ export interface GameOptions {
   enableFestivals: boolean;    // Seasonal festivals every 12 weeks
   enablePermadeath: boolean;   // Players die permanently (vs respawn at cost)
   enableHexesCurses: boolean;  // Dark magic sabotage: hex locations, curse opponents, destroy equipment
+  enableAdaptiveAI: boolean;   // Subtly adjust rival strength after week 5 to keep matches close
 
   // === Display ===
   environmentDetail: EnvironmentDetail; // Local visual preference; never changes weather rules
@@ -47,6 +48,7 @@ const DEFAULT_OPTIONS: GameOptions = {
   enableFestivals: true,
   enablePermadeath: true,
   enableHexesCurses: false,     // Off by default — opt-in rivalry feature
+  enableAdaptiveAI: true,       // On by default — keeps matches competitive; disable for fixed difficulty
 
   // Display
   environmentDetail: 'full',

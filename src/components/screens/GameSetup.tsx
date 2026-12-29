@@ -38,6 +38,7 @@ import { PortraitPicker } from '@/components/game/PortraitPicker';
 import { getDefaultAIPortrait, PLAYER_PORTRAITS } from '@/data/portraits';
 import titleDay from '@/assets/title-day.jpg';
 import { getSetupPreset, SETUP_PRESETS } from './setupGoals';
+import { getAIPersonality } from '@/hooks/ai/types';
 import { EntryCorners } from './EntryOrnaments';
 import './entry-menu.css';
 
@@ -298,6 +299,7 @@ export function GameSetup() {
                     const isAI = player.type === 'ai';
                     const key = `${player.type}-${player.index}`;
                     const aiDefinition = AI_OPPONENTS[player.index] || AI_OPPONENTS[0];
+                    const aiPersonality = isAI ? getAIPersonality(aiDefinition.id) : null;
                     return (
                       <article
                         className="entry-player"
@@ -375,8 +377,12 @@ export function GameSetup() {
                             </>
                           )}
                           {isAI && (
-                            <span className="entry-field-label">
-                              <Bot aria-hidden="true" /> Computer rival
+                            <span
+                              className="entry-field-label"
+                              title={aiPersonality?.description}
+                            >
+                              <Bot aria-hidden="true" />{' '}
+                              {aiPersonality ? `Computer rival · ${aiPersonality.archetype}` : 'Computer rival'}
                             </span>
                           )}
                           <button

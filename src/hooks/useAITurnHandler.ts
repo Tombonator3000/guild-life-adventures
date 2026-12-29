@@ -71,11 +71,18 @@ export function useAITurnHandler({ currentPlayer, phase, aiDifficulty }: UseAITu
     setAiIsThinking(true);
     setCurrentAIAction('');
 
+    const { aiSpeedMultiplier, skipAITurn } = useGameStore.getState();
+    const startDelay = skipAITurn
+      ? 40
+      : Math.max(120, Math.round(900 / Math.max(1, aiSpeedMultiplier || 1)));
+
     const playerName = currentPlayer?.name ?? 'AI adventurer';
-    toast.info(`${playerName} is planning...`, {
-      duration: 2000,
-      icon: React.createElement(Bot, { className: 'w-4 h-4' }),
-    });
+    if (!skipAITurn) {
+      toast.info(`${playerName} is planning...`, {
+        duration: Math.max(800, Math.round(1800 / Math.max(1, aiSpeedMultiplier || 1))),
+        icon: React.createElement(Bot, { className: 'w-4 h-4' }),
+      });
+    }
 
     startTimerRef.current = setTimeout(() => {
       startTimerRef.current = null;
@@ -89,7 +96,7 @@ export function useAITurnHandler({ currentPlayer, phase, aiDifficulty }: UseAITu
       }
 
       runAITurnRef.current(livePlayer, desc => setCurrentAIAction(desc));
-    }, 1000);
+    }, startDelay);
 
     // This effect intentionally depends only on turn identity and phase. Local
     // thinking-state updates and normal store mutations must not clear the timer.

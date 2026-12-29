@@ -95,6 +95,7 @@ function makeContext(overrides: Partial<ActionContext> = {}): ActionContext {
     personality: {
       id: 'grimwald',
       name: 'Grimwald',
+      archetype: 'Balanced',
       description: '',
       weights: { education: 1, wealth: 1, combat: 1, social: 1, caution: 1, rivalry: 1, gambling: 1 },
       preferredGoal: 'career',

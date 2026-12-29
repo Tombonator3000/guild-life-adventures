@@ -204,6 +204,18 @@ function GameplayTab({
       <Separator />
 
       <OptionRow
+        icon={<Gauge className="w-4 h-4 text-amber-600" />}
+        label="Adaptive Rival Difficulty"
+        description="Subtly adjusts computer rival strength after week 5 to keep matches close. Turn off for fixed difficulty."
+        control={
+          <Switch
+            checked={options.enableAdaptiveAI}
+            onCheckedChange={(v) => setOption('enableAdaptiveAI', v)}
+          />
+        }
+      />
+
+      <OptionRow
         icon={options.showOpponentActions
           ? <Eye className="w-4 h-4 text-blue-400" />
           : <EyeOff className="w-4 h-4 text-muted-foreground" />}
